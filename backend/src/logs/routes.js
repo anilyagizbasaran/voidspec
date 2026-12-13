@@ -1,3 +1,4 @@
+import { trackSocket } from '../auth/tokens.js';
 import { host, hostSpawn } from '../lib/host.js';
 import { verifyWsAuth, rejectWs } from '../auth/middleware.js';
 
@@ -101,7 +102,9 @@ export async function logRoutes(fastify) {
   // (Upgrade/Connection header'ları sadece /ws/ location'ında var), yani canlı
   // takip Docker kurulumunda hiç çalışmıyordu. Route /ws/ altına taşındı.
   fastify.get('/ws/logs/stream', { websocket: true }, (socket, req) => {
-    if (!verifyWsAuth(fastify, req)) return rejectWs(socket);
+    const user = verifyWsAuth(fastify, req);
+    if (!user) return rejectWs(socket);
+    trackSocket(socket, user);
 
     const { unit, priority } = req.query;
     const args = ['journalctl', '-f', '--output=json', '--no-pager'];

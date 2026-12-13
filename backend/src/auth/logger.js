@@ -28,6 +28,7 @@ const GEO_CACHE_MAX = 500;
 
 // IP'nin coğrafi konumunu best-effort sorgular (ip-api.com, anahtar gerektirmez).
 async function geoLookup(ip) {
+  if (process.env.GEOIP_LOOKUP === 'false') return { note: 'disabled' };
   if (isPrivate(ip)) return { note: 'private/local' };
 
   const cached = geoCache.get(ip);

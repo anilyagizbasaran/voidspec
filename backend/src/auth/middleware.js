@@ -1,5 +1,5 @@
 import { config } from '../config.js';
-import { isRevoked } from './tokens.js';
+import { isRevoked, tokenActive } from './tokens.js';
 
 // Tarayıcıdan gelen istekte Origin, ya yapılandırılmış listede olmalı ya da
 // isteğin kendi Host'u ile aynı olmalı (same-origin). SameSite=strict cookie'nin
@@ -36,10 +36,10 @@ export async function authenticate(request, reply) {
 export function verifyWsAuth(fastify, req) {
   if (!isOriginAllowed(req)) return null;
   try {
-    const token = req.cookies?.sp_token;
+    const token = req.cookies?.[config.cookieName];
     if (!token) return null;
     const payload = fastify.jwt.verify(token);
-    if (isRevoked(payload?.jti)) return null;
+    if (!tokenActive(payload)) return null;
     return payload;
   } catch {
     return null;

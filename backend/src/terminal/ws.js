@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync } from 'node:fs';
+import { trackSocket, trackTokenResource } from '../auth/tokens.js';
 import pty from 'node-pty';
 import { randomUUID } from 'crypto';
 import { config } from '../config.js';
@@ -10,11 +12,12 @@ const BUFFER_MAX = 512 * 1024; // 512 KB
 function spawnPty(cols, rows) {
   let cmd, args;
   if (config.sshHost) {
+    mkdirSync('/root/.ssh', { recursive: true, mode: 0o700 });
     cmd = 'ssh';
     args = [
-      '-i', '/root/.ssh/panel_key',
-      '-o', 'StrictHostKeyChecking=no',
-      '-o', 'UserKnownHostsFile=/dev/null',
+      ...(existsSync('/root/.ssh/panel_key') ? ['-i', '/root/.ssh/panel_key'] : []),
+      '-o', 'StrictHostKeyChecking=accept-new',
+      '-o', 'UserKnownHostsFile=/root/.ssh/known_hosts_serverpanel',
       '-o', 'LogLevel=ERROR',
       `${config.sshUser}@${config.sshHost}`,
     ];
@@ -35,6 +38,7 @@ function spawnPty(cols, rows) {
 function destroySession(sessionId) {
   const session = sessions.get(sessionId);
   if (!session) return;
+  session.tokenTracker?.release();
   clearTimeout(session.reconnectTimer);
   session.dataDisposable?.dispose();
   session.exitDisposable?.dispose();
@@ -76,6 +80,7 @@ function attachSocket(session, sessionId, socket) {
   });
 
   session.exitDisposable = ptyProcess.onExit(() => {
+    session.tokenTracker?.release();
     sessions.delete(sessionId);
     if (socket.readyState === 1) {
       socket.send(JSON.stringify({ type: 'exit' }));
@@ -84,7 +89,7 @@ function attachSocket(session, sessionId, socket) {
   });
 
   socket.on('message', raw => {
-    if (session.socket !== socket) return;
+    if (!session.tokenTracker.check() || session.socket !== socket) return;
     try {
       const msg = JSON.parse(raw.toString());
       if (msg.type === 'input') ptyProcess.write(msg.data);
@@ -115,6 +120,7 @@ export async function terminalWs(fastify) {
   fastify.get('/ws/terminal', { websocket: true }, (socket, req) => {
     const user = verifyWsAuth(fastify, req);
     if (!user) return rejectWs(socket);
+    trackSocket(socket, user);
 
     const requestedId = req.query?.sessionId;
     const existing = requestedId ? sessions.get(requestedId) : null;
@@ -122,7 +128,7 @@ export async function terminalWs(fastify) {
     if (existing) {
       // Session sahibi olmayan biri, geçerli bir token'la başkasının canlı
       // shell'ine bağlanamasın.
-      if (existing.owner !== user.username) return rejectWs(socket, 'Session not available');
+      if (existing.owner !== user.username || existing.jti !== user.jti) return rejectWs(socket, 'Session not available');
 
       socket.send(JSON.stringify({ type: 'session', sessionId: requestedId }));
       if (existing.buffer.length > 0) {
@@ -143,11 +149,13 @@ export async function terminalWs(fastify) {
       ptyProcess: spawnPty(80, 24),
       buffer: '',
       owner: user.username,
+      jti: user.jti,
       dataDisposable: null,
       exitDisposable: null,
       reconnectTimer: null,
       socket: null,
     };
+    session.tokenTracker = trackTokenResource(user, () => destroySession(sessionId));
     sessions.set(sessionId, session);
 
     socket.send(JSON.stringify({ type: 'session', sessionId }));

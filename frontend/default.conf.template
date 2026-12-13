@@ -1,3 +1,5 @@
+server_tokens off;
+limit_req_zone $binary_remote_addr zone=panel_login:10m rate=10r/m;
 # nginx:alpine'in 20-envsubst-on-templates.sh betiği bu dosyayı işleyip
 # /etc/nginx/conf.d/default.conf üretir. Yalnızca ortamda TANIMLI değişkenler
 # değiştirilir; $host, $request_uri gibi nginx değişkenleri olduğu gibi kalır.

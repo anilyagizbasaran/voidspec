@@ -1,3 +1,4 @@
+import { compileAllowlist, isIpAllowed } from './lib/ip-allowlist.js';
 import Fastify from 'fastify';
 import fastifyWebsocket from '@fastify/websocket';
 import fastifyJwt from '@fastify/jwt';
@@ -36,6 +37,14 @@ const fastify = Fastify({
   disableRequestLogging: true,
 });
 
+const allowedIps = compileAllowlist(config.allowedIps);
+fastify.addHook('onRequest', async (request, reply) => {
+  if (/^\/(api|ws)(?:\/|\?|$)/.test(request.url) &&
+      !isIpAllowed(request.headers['x-real-ip'] || request.ip, allowedIps)) {
+    return reply.code(403).send({ error: 'Forbidden' });
+  }
+});
+
 // Decorate authenticate
 fastify.decorate('authenticate', authenticate);
 
@@ -48,7 +57,9 @@ await fastify.register(fastifyCookie);
 
 await fastify.register(fastifyJwt, {
   secret: config.jwtSecret,
-  cookie: { cookieName: 'sp_token', signed: false },
+  sign: { algorithm: 'HS256' },
+  verify: { algorithms: ['HS256'] },
+  cookie: { cookieName: config.cookieName, signed: false },
 });
 
 await fastify.register(fastifyRateLimit, {

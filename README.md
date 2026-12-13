@@ -81,7 +81,7 @@ A self-hosted web-based Ubuntu server management panel. Monitor system metrics, 
 | Layer | Technology |
 |---|---|
 | Frontend | React 18, Vite, Tailwind CSS, Zustand, React Query, react-grid-layout, recharts, xterm.js |
-| Backend | Node.js 20, Fastify, systeminformation, Dockerode, bcrypt, JWT |
+| Backend | Node.js 22, Fastify 5, systeminformation, Dockerode, bcrypt, JWT |
 | Runtime | Docker Compose — two containers (nginx + Node.js) |
 
 ---
@@ -117,7 +117,7 @@ node -e "const b=require('bcryptjs'); b.hash('YOUR_PASSWORD',10).then(h=>console
 docker compose up -d
 
 # 4. Open in browser
-# http://YOUR_SERVER_IP
+# https://YOUR_SERVER_HOST:8443
 ```
 
 ---
@@ -248,7 +248,7 @@ Kendi sunucunda barındırılan, web tabanlı Ubuntu sunucu yönetim paneli. Sis
 | Katman | Teknoloji |
 |---|---|
 | Frontend | React 18, Vite, Tailwind CSS, Zustand, React Query, react-grid-layout, recharts, xterm.js |
-| Backend | Node.js 20, Fastify, systeminformation, Dockerode, bcrypt, JWT |
+| Backend | Node.js 22, Fastify 5, systeminformation, Dockerode, bcrypt, JWT |
 | Çalışma Ortamı | Docker Compose — iki container (nginx + Node.js) |
 
 ---
@@ -327,3 +327,49 @@ Backend: `http://localhost:3001`
 - Dosya sistemi işlemleri, container içinden host dosya sistemine ulaşmak için `nsenter` kullanır.
 - Auth, tek bir yönetici hesabıdır (kimlik bilgileri `.env`'de). JWT, `httpOnly` cookie olarak saklanır (24 saatlik TTL).
 - Tüm widget düzeni tercihleri, metrik pill sırası ve uyarı eşikleri `localStorage`'da saklanır.
+
+
+## Security configuration and upgrade notes
+
+Docker Compose is the only supported deployment. The obsolete PM2/nginx installer
+(`setup.sh`, `nginx/serverpanel.conf`) has been removed. Local development commands
+above are for development only. Rebuild with `docker compose up -d --build`.
+The backend and frontend build stages now require Node 22; backend native modules
+are built with Python, make and g++. Never publish the backend port directly:
+nginx overwrites `X-Real-IP`, which the backend trusts for access control and lockout.
+
+Set these variables in `backend/.env`:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TOTP_SECRET` | empty | Base32 secret enabling RFC 6238 SHA-1, six-digit, 30-second two-factor login. |
+| `PANEL_ALLOWED_IPS` | empty | Comma-separated IPv4/IPv6 addresses or CIDRs; empty disables the allowlist. Applies before auth to all `/api` and `/ws` requests, including login/config. IPv4-mapped IPv6 clients match IPv4 ranges. Invalid configuration stops startup. |
+| `FETCH_MAX_BYTES` | `2147483648` | Positive integer byte limit per URL download (2 GiB); also enforced on streamed responses. Downloads have a fixed five-minute overall timeout, including redirects. Failures delete partial downloads. |
+| `GEOIP_LOOKUP` | `true` | Set `false` to stop sending public login IP addresses to ip-api.com over plain HTTP. |
+| `COOKIE_SECURE` | true in production | Secure cookies are now named `__Host-sp_token`, with Path=/ and no Domain. `false` uses `sp_token` for local HTTP development. Compose explicitly sets true. |
+
+Generate a TOTP secret locally with `node backend/scripts/totp-setup.js admin`
+(or `docker compose exec backend node scripts/totp-setup.js admin`). Import the
+printed `otpauth://` URI into an authenticator, save `TOTP_SECRET` in `backend/.env`,
+and recreate the backend. Treat both printed values as secrets. Keep the server's
+clock synchronized. Emptying the variable and recreating the backend disables 2FA.
+`GET /api/auth/config` returns `{ "totp": true }` when enabled. Login accepts
+`{ "username": "admin", "password": "...", "code": "123456" }`. The login UI must
+send the code before you enable this setting. Missing, wrong or reused codes count
+toward the same lockout as bad passwords. The verifier accepts one step of clock
+skew and rejects accepted or older steps; replay state is in memory and resets on
+backend restart (single backend process).
+
+The cookie rename signs existing HTTPS users out once. JWT signing and verification
+are restricted to HS256. Logout immediately closes that token's terminals and log
+streams, including disconnected terminal PTYs; expiry is checked on incoming
+messages and every second. Terminal reconnection requires the same token.
+SSH uses `StrictHostKeyChecking=accept-new` and persists host keys in
+`/root/.ssh/known_hosts_serverpanel` on the existing `/root` bind mount. Changed
+host keys are rejected; verify any replacement host key before updating that file.
+`/root/.ssh/panel_key` is passed only when it exists. `sshpass` is no longer installed.
+
+nginx adds a 10 requests/minute login limiter (burst 5) alongside the backend
+limiter. CSP only allows same-origin connections; Permissions-Policy disables
+camera, microphone, geolocation and payment, and COOP uses same-origin.
+Uploads and URL downloads reject existing destination symlinks.

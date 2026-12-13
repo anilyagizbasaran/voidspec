@@ -34,6 +34,9 @@ function normalizeHash(raw) {
 
 export const config = {
   isProd,
+  totpSecret: process.env.TOTP_SECRET || '',
+  allowedIps: process.env.PANEL_ALLOWED_IPS || '',
+  fetchMaxBytes: Number(process.env.FETCH_MAX_BYTES || 2147483648),
   port: parseIntEnv('PORT', 3001),
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
@@ -61,6 +64,9 @@ export const config = {
 // nsenter ile apt/systemctl/crontab, du/tar) ortamı miras alıyor; aksi halde
 // JWT_SECRET her birinin /proc/<pid>/environ'unda ve panel terminalindeki
 // `env` çıktısında görünüyordu.
+config.cookieName = config.cookieSecure ? '__Host-sp_token' : 'sp_token';
+if (!Number.isSafeInteger(config.fetchMaxBytes) || config.fetchMaxBytes <= 0) throw new Error('Invalid FETCH_MAX_BYTES');
+delete process.env.TOTP_SECRET;
 delete process.env.JWT_SECRET;
 delete process.env.ADMIN_PASSWORD_HASH;
 

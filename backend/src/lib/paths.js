@@ -46,7 +46,7 @@ export function assertMutable(p) {
 export function assertInside(parentDir, target) {
   const parent = path.resolve(parentDir);
   const child = path.resolve(target);
-  if (child !== parent && !child.startsWith(parent + path.sep)) {
+  if (child !== parent && !child.startsWith((parent.endsWith(path.sep) ? parent : parent + path.sep))) {
     throw new PathError('Path escapes target directory');
   }
   return child;

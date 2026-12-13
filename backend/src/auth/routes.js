@@ -1,3 +1,4 @@
+import { createTotpVerifier } from './totp.js';
 import bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { config } from '../config.js';
@@ -7,6 +8,7 @@ import { revokeToken } from './tokens.js';
 // In-memory brute-force tracker: keyed by client IP.
 // After MAX_FAILS failures the IP is locked for an escalating window.
 const attempts = new Map();
+const verifyTotp = config.totpSecret ? createTotpVerifier(config.totpSecret) : null;
 const MAX_FAILS = 5;
 const BASE_LOCK_MS = 15 * 60 * 1000; // 15 min, doubles each further lockout
 // Üst sınır olmadan katlanan süre 20. kilitlenmede yıllara çıkıyordu: ortak
@@ -58,6 +60,8 @@ export async function authRoutes(fastify) {
   sweepTimer.unref();
   fastify.addHook('onClose', async () => clearInterval(sweepTimer));
 
+  fastify.get('/api/auth/config', async () => ({ totp: !!verifyTotp }));
+
   fastify.post('/api/auth/login', {
     config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
     schema: {
@@ -67,11 +71,12 @@ export async function authRoutes(fastify) {
         properties: {
           username: { type: 'string' },
           password: { type: 'string' },
+          code: {},
         },
       },
     },
   }, async (req, reply) => {
-    const { username, password } = req.body;
+    const { username, password, code } = req.body;
     // nginx X-Real-IP'yi her seferinde gerçek $remote_addr ile yazar (spoof
     // edilemez); tek proxy hop olduğu için otoriter istemci IP'si budur.
     const ip = req.headers['x-real-ip'] || req.ip;
@@ -93,7 +98,7 @@ export async function authRoutes(fastify) {
     // Always run bcrypt against a hash (constant-time) even on username
     // mismatch, so timing can't reveal whether the username was valid.
     const passwordOk = await bcrypt.compare(password, config.adminPasswordHash);
-    const valid = username === config.adminUsername && passwordOk;
+    const valid = username === config.adminUsername && passwordOk && (!verifyTotp || verifyTotp(code));
 
     if (!valid) {
       state.fails += 1;
@@ -118,7 +123,7 @@ export async function authRoutes(fastify) {
     );
 
     reply
-      .setCookie('sp_token', token, {
+      .setCookie(config.cookieName, token, {
         httpOnly: true,
         secure: config.cookieSecure,
         sameSite: 'strict',
@@ -133,7 +138,7 @@ export async function authRoutes(fastify) {
     // Cookie'yi silmek yetmiyor: token 24 saat daha geçerli kalıyordu.
     // jti'yi iptal listesine alıyoruz.
     try {
-      const token = req.cookies?.sp_token;
+      const token = req.cookies?.[config.cookieName];
       if (token) {
         const payload = fastify.jwt.verify(token);
         await revokeToken(payload.jti, payload.exp);
@@ -141,7 +146,7 @@ export async function authRoutes(fastify) {
     } catch {
       // Token zaten geçersiz/süresi dolmuş — iptal edilecek bir şey yok.
     }
-    reply.clearCookie('sp_token', { path: '/' }).send({ ok: true });
+    reply.clearCookie(config.cookieName, { path: '/', secure: config.cookieSecure, httpOnly: true, sameSite: 'strict' }).send({ ok: true });
   });
 
   fastify.get('/api/auth/history', { onRequest: [fastify.authenticate] }, async (req, reply) => {

@@ -42,6 +42,7 @@ export async function revokeToken(jti, exp) {
   if (!jti) return;
   revoked.set(jti, exp || Math.floor(Date.now() / 1000) + 86400);
   sweep();
+  closeTokenResources(jti);
   await persist();
 }
 
@@ -58,4 +59,43 @@ export function isRevoked(jti) {
 
 export function revokedCount() {
   return revoked.size;
+}
+
+// Track sockets and detached PTYs separately, so disconnect cannot evade logout.
+const resources = new Map();
+export function tokenActive(payload, now = Date.now()) {
+  return !!payload?.jti && Number.isFinite(payload.exp) && payload.exp * 1000 > now && !isRevoked(payload.jti);
+}
+export function closeTokenResources(jti) {
+  for (const close of [...(resources.get(jti) || [])]) close();
+}
+export function trackTokenResource(payload, cleanup) {
+  let active = true;
+  const set = resources.get(payload.jti) || new Set();
+  resources.set(payload.jti, set);
+  const release = () => {
+    active = false;
+    clearInterval(timer);
+    set.delete(close);
+    if (!set.size) resources.delete(payload.jti);
+  };
+  const close = () => {
+    if (!active) return;
+    release();
+    try { cleanup(); } catch { /* Continue closing other resources. */ }
+  };
+  const check = () => {
+    if (!tokenActive(payload)) close();
+    return active;
+  };
+  const timer = setInterval(check, 1000);
+  timer.unref();
+  set.add(close);
+  return { release, check };
+}
+export function trackSocket(socket, payload) {
+  const tracker = trackTokenResource(payload, () => socket.terminate());
+  socket.on('message', tracker.check);
+  socket.once('close', tracker.release);
+  return tracker.check;
 }

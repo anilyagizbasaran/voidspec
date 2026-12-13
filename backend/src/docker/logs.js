@@ -1,3 +1,4 @@
+import { trackSocket } from '../auth/tokens.js';
 import Docker from 'dockerode';
 import { PassThrough } from 'stream';
 import { verifyWsAuth, rejectWs } from '../auth/middleware.js';
@@ -26,7 +27,9 @@ export function demuxBuffer(buf) {
 
 export async function dockerLogsWs(fastify) {
   fastify.get('/ws/docker/logs/:id', { websocket: true }, async (socket, req) => {
-    if (!verifyWsAuth(fastify, req)) return rejectWs(socket);
+    const user = verifyWsAuth(fastify, req);
+    if (!user) return rejectWs(socket);
+    trackSocket(socket, user);
 
     const containerId = req.params.id;
     let stream = null;

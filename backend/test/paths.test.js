@@ -79,3 +79,10 @@ test('redirectTarget yalnızca http/https yönlendirmesine izin verir', async ()
   assert.throws(() => redirectTarget('file:///etc/passwd', 'http://ornek.com/a'), /unsupported protocol/);
   assert.throws(() => redirectTarget('http://[bozuk', 'http://ornek.com/a'), /Invalid redirect/);
 });
+
+test('assertInside accepts a root parent and rejects sibling prefixes', () => {
+  const root = process.platform === 'win32' ? 'C:\\' : '/';
+  assert.doesNotThrow(() => assertInside('/', '/tmp'));
+  assert.doesNotThrow(() => assertInside(root, root + 'tmp'));
+  assert.throws(() => assertInside(root + 'tmp', root + 'tmp-other/file'), PathError);
+});

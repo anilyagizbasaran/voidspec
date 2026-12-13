@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { tokenActive, trackTokenResource, trackSocket, closeTokenResources } from '../src/auth/tokens.js';
+test('logout closes all token resources, isolated from other tokens', () => {
+  const user = { jti: 'one', exp: Date.now() / 1000 + 60 };
+  let killed = 0;
+  const a = trackTokenResource(user, () => killed++);
+  const b = trackTokenResource({ ...user, jti: 'two' }, () => killed++);
+  const socket = new EventEmitter();
+  socket.terminate = () => { killed++; socket.emit('close'); };
+  trackSocket(socket, user);
+  closeTokenResources('one');
+  assert.equal(killed, 2);
+  assert.equal(a.check(), false);
+  assert.equal(b.check(), true);
+  b.release();
+});
+test('expired resources close on incoming messages and timer', async () => {
+  assert.equal(tokenActive({ jti: 'x', exp: 1 }), false);
+  let killed = 0;
+  const socket = new EventEmitter();
+  socket.terminate = () => { killed++; socket.emit('close'); };
+  trackSocket(socket, { jti: 'expired', exp: 1 });
+  socket.emit('message', 'input');
+  assert.equal(killed, 1);
+  trackTokenResource({ jti: 'expired-pty', exp: 1 }, () => killed++);
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  assert.equal(killed, 2);
+});

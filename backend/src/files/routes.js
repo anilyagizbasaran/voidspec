@@ -1,10 +1,11 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { createReadStream, createWriteStream } from 'fs';
+import { createReadStream } from 'fs';
 import { pipeline } from 'stream/promises';
 import { spawn } from 'child_process';
-import { get as httpGet } from 'http';
-import { get as httpsGet } from 'https';
+import { config } from '../config.js';
+import { openWriteTarget } from '../lib/write-target.js';
+import { downloadFile } from '../lib/download.js';
 import { resolveSafePath, assertMutable, assertInside, PathError } from '../lib/paths.js';
 import { toFs, hostFsEnabled, resolveHostPath } from '../lib/hostfs.js';
 
@@ -303,7 +304,16 @@ export async function fileRoutes(fastify) {
           let destPath;
           try { destPath = writeTarget(targetDir, part.filename, 'upload'); }
           catch (err) { part.file.resume(); throw err; }
-          await pipeline(part.file, createWriteStream(toFs(destPath)));
+          let file;
+          try {
+            file = await openWriteTarget(toFs(destPath));
+            await pipeline(part.file, file.createWriteStream());
+          } catch (err) {
+            part.file.resume();
+            throw err;
+          } finally {
+            await file?.close().catch(() => {});
+          }
           uploaded.push(path.basename(destPath));
         }
       }
@@ -436,31 +446,8 @@ export async function fileRoutes(fastify) {
     } catch (err) { return sendPathError(reply, err); }
 
     try {
-      await new Promise((resolve, reject) => {
-        let redirects = 0;
-        const doRequest = (targetUrl) => {
-          const getFunc = targetUrl.startsWith('https:') ? httpsGet : httpGet;
-          getFunc(targetUrl, { timeout: 30000 }, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-              res.resume();
-              if (++redirects > 5) return reject(new Error('Too many redirects'));
-              let next;
-              try { next = redirectTarget(res.headers.location, targetUrl); }
-              catch (err) { return reject(err); }
-              return doRequest(next);
-            }
-            if (res.statusCode !== 200) {
-              res.resume();
-              return reject(new Error(`HTTP ${res.statusCode}`));
-            }
-            const writer = createWriteStream(toFs(destPath));
-            res.pipe(writer);
-            writer.on('finish', resolve);
-            writer.on('error', reject);
-          }).on('timeout', function () { this.destroy(new Error('Request timeout')); })
-            .on('error', reject);
-        };
-        doRequest(parsed.toString());
+      await downloadFile(parsed.toString(), toFs(destPath), {
+        maxBytes: config.fetchMaxBytes, redirectTarget,
       });
 
       reply.send({ ok: true, path: destPath, filename: path.basename(destPath) });
