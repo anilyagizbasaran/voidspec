@@ -71,7 +71,6 @@ export default function Login() {
                 onChange={e => setUsername(e.target.value)}
                 className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2.5 text-sm font-mono text-panel-text placeholder-panel-muted
                   focus:outline-none focus:border-panel-accent focus:ring-1 focus:ring-panel-accent/20 transition-colors"
-                placeholder="admin"
                 autoFocus
                 autoComplete="username"
               />
@@ -87,7 +86,6 @@ export default function Login() {
                   onChange={e => setPassword(e.target.value)}
                   className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2.5 pr-9 text-sm font-mono text-panel-text placeholder-panel-muted
                     focus:outline-none focus:border-panel-accent focus:ring-1 focus:ring-panel-accent/20 transition-colors"
-                  placeholder="••••••••"
                   autoComplete="current-password"
                 />
                 <IconButton
