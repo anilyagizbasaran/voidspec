@@ -1,3 +1,7 @@
+import { Dialog } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { PageHeader } from '../ui/primitives.jsx';
+import { Button } from '../ui/primitives.jsx';
 import React, { useRef, useState } from 'react';
 import TerminalPane from './Terminal.jsx';
 import { useStore } from '../../store/useStore.js';
@@ -28,16 +32,15 @@ function MobileKeyBar({ onKey }) {
   return (
     <div className="md:hidden flex items-center gap-1 px-2 py-1.5 border-t border-panel-border bg-panel-surface overflow-x-auto shrink-0">
       {MOBILE_KEYS.map(k => (
-        <button
+        <Button variant="secondary"
           key={k.label}
           title={k.title || k.label}
           onPointerDown={e => e.preventDefault()}
           onClick={() => onKey(k.seq)}
-          className="shrink-0 min-w-[2.5rem] h-9 px-2 rounded border border-panel-border bg-panel-bg text-panel-text
-            text-sm font-mono active:bg-panel-accent/20 active:border-panel-accent/40"
+          className="shrink-0 min-w-[2.5rem] h-9 px-2 rounded border border-panel-border bg-panel-bg text-panel-text text-sm font-mono active: active:"
         >
           {k.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -89,6 +92,7 @@ export default function TerminalPanel() {
 
   return (
     <div className="flex flex-col h-full">
+      <PageHeader title="Terminal" className="px-4 py-3" />
       {/* Tab bar */}
       <div className="flex items-center gap-1 px-2 md:px-3 border-b border-panel-border bg-panel-surface h-10 md:h-9 shrink-0 overflow-x-auto">
         {terminalTabs.map(tab => {
@@ -108,50 +112,50 @@ export default function TerminalPanel() {
             >
               {tab.title}
               {isRight && (
-                <span className="text-[10px] text-panel-muted bg-panel-hover px-1 rounded leading-4">R</span>
+                <span className="text-xs text-panel-muted bg-panel-hover px-1 rounded leading-4">R</span>
               )}
               {splitMode && !isRight && (
-                <button
+                <IconButton aria-label="Move to right pane" variant="ghost"
                   onClick={e => handleTabClickRight(e, tab.id)}
                   title="Move to right pane"
                   className="text-panel-muted hover:text-panel-accent opacity-50 hover:opacity-100"
                 >
-                  <Columns size={9} />
-                </button>
+                  <Columns size={14} />
+                </IconButton>
               )}
               {terminalTabs.length > 1 && (
-                <button
+                <IconButton variant="ghost"
                   onClick={e => { e.stopPropagation(); clearTerminalSession(tab.id); removeTerminalTab(tab.id); }}
                   aria-label={`Close ${tab.title}`}
                   className="p-1 -mr-1.5 hover:text-panel-red"
                 >
-                  <X size={12} />
-                </button>
+                  <X size={14} />
+                </IconButton>
               )}
             </div>
           );
         })}
-        <button onClick={addTerminalTab} aria-label="New terminal" title="New terminal" className="p-2 md:p-1 text-panel-muted hover:text-panel-text ml-1 shrink-0">
-          <Plus size={13} />
-        </button>
+        <IconButton variant="ghost" onClick={addTerminalTab} aria-label="New terminal" title="New terminal" className="p-2 md:p-1 text-panel-muted hover:text-panel-text ml-1 shrink-0">
+          <Plus size={14} />
+        </IconButton>
         <div className="ml-auto flex items-center gap-1 shrink-0">
-          <button
+          <IconButton aria-label={splitMode ? 'Single pane' : 'Split'} variant="ghost"
             onClick={splitMode ? disableSplit : enableSplit}
             title={splitMode ? 'Single pane' : 'Split'}
             className={`p-2 md:p-1 ${splitMode ? 'text-panel-accent' : 'text-panel-muted hover:text-panel-accent'}`}
           >
-            <Columns size={13} />
-          </button>
-          <button
+            <Columns size={14} />
+          </IconButton>
+          <IconButton aria-label="Open keyboard" variant="ghost"
             onClick={() => termRefs.current[activeTerminalTab]?.focus()}
             title="Open keyboard"
             className="p-2 text-panel-muted hover:text-panel-accent md:hidden"
           >
             <Keyboard size={14} />
-          </button>
-          <button onClick={openPaste} title="Paste" className="p-2 md:p-1 text-panel-muted hover:text-panel-cyan">
-            <Clipboard size={13} />
-          </button>
+          </IconButton>
+          <IconButton aria-label="Paste" variant="ghost" onClick={openPaste} title="Paste" className="p-2 md:p-1 text-panel-muted hover:text-panel-cyan">
+            <Clipboard size={14} />
+          </IconButton>
         </div>
       </div>
 
@@ -190,7 +194,7 @@ export default function TerminalPanel() {
       <MobileKeyBar onKey={seq => termRefs.current[activeTerminalTab]?.sendText(seq)} />
 
       {showPaste && (
-        <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <Dialog title="Paste into terminal" onClose={() => setShowPaste(false)}>
           <div className="bg-panel-surface border border-panel-border rounded-md p-4 w-full max-w-sm flex flex-col gap-3">
             <p className="text-panel-text text-xs">Paste text here (Ctrl+V) and press Send:</p>
             <textarea
@@ -202,11 +206,11 @@ export default function TerminalPanel() {
               className="bg-panel-bg border border-panel-border rounded px-3 py-2 text-xs text-panel-text font-mono focus:outline-none focus:border-panel-accent resize-none"
             />
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setShowPaste(false)} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-              <button onClick={sendPaste} disabled={!pasteText} className="px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 disabled:opacity-40">Send</button>
+              <Button variant="ghost" onClick={() => setShowPaste(false)} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+              <Button variant="secondary" onClick={sendPaste} disabled={!pasteText} className="px-3 py-1.5 text-xs rounded disabled:opacity-40">Send</Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

@@ -15,7 +15,7 @@ const WidgetSwap = React.memo(function WidgetSwap() {
   if (swap && swap.total === 0) {
     return (
       <div className="bg-panel-surface border border-panel-border rounded-md p-4 h-full flex flex-col items-center justify-center gap-2">
-        <Database size={20} className="text-panel-muted/40" />
+        <Database size={20} className="text-panel-muted" />
         <span className="text-xs text-panel-muted">Swap disabled</span>
       </div>
     );

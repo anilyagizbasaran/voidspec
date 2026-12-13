@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { SkeletonRows } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { Button, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState, useMemo } from 'react';
 import { History, RefreshCw, Search, X, CheckCircle2, XCircle, Lock, MapPin, Globe } from 'lucide-react';
 import { useLoginHistory } from '../../hooks/useLoginHistory.js';
@@ -24,7 +28,7 @@ function locationText(loc) {
 export default function LoginHistory() {
   const [search, setSearch] = useState('');
   const [filterTab, setFilterTab] = useState('all');
-  const { data, isLoading, refetch, isFetching } = useLoginHistory();
+  const { data, isLoading, refetch, isFetching, isError } = useLoginHistory();
 
   const events = data?.events || [];
 
@@ -52,31 +56,32 @@ export default function LoginHistory() {
 
   return (
     <div className="p-4 h-full flex flex-col gap-4 overflow-auto">
+      {isError && <EmptyState title="Could not load this panel" description="Check your connection and try again." action="Refresh" onAction={() => refetch()} />}
       {/* Header */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <History size={15} className="text-panel-muted" />
           Login History
-        </h2>
+        </>} actions={<>
+
         {counts.fail > 0 && (
           <span className="text-xs text-panel-red font-mono">
             {counts.fail} failed attempts
           </span>
         )}
-        <button
+        <IconButton aria-label="Refresh" variant="ghost"
           onClick={() => refetch()}
           disabled={isFetching}
           className="ml-auto p-1.5 text-panel-muted hover:text-panel-text disabled:opacity-40"
           title="Refresh"
         >
-          <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-        </button>
-      </div>
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+        </IconButton>
+      </>} />
 
       {/* Filter tabs + search */}
       <div className="flex items-center gap-1 border-b border-panel-border pb-2 flex-wrap">
         {FILTER_TABS.map(tab => (
-          <button
+          <Button variant="ghost"
             key={tab.id}
             onClick={() => setFilterTab(tab.id)}
             className={`px-3 py-1 text-xs rounded transition-colors ${
@@ -92,11 +97,11 @@ export default function LoginHistory() {
             }`}>
               {counts[tab.id]}
             </span>
-          </button>
+          </Button>
         ))}
 
         <div className="relative ml-auto">
-          <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted" />
+          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted" />
           <input
             type="text"
             value={search}
@@ -105,16 +110,16 @@ export default function LoginHistory() {
             className="bg-panel-surface border border-panel-border rounded-md pl-7 pr-7 py-1 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent w-52 font-mono"
           />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
-              <X size={11} />
-            </button>
+            <IconButton aria-label="Close" variant="ghost" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
+              <X size={14} />
+            </IconButton>
           )}
         </div>
       </div>
 
       {/* Table */}
       <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto flex-1">
-        <table className="w-full text-xs">
+        <Table className="w-full text-xs">
           <thead className="text-panel-muted border-b border-panel-border bg-panel-surface sticky top-0">
             <tr>
               <th className="text-left pl-4 py-2 font-normal w-10 sm:w-24"><span className="hidden sm:inline">Result</span></th>
@@ -128,17 +133,11 @@ export default function LoginHistory() {
           </thead>
           <tbody>
             {isLoading ? (
-              Array.from({ length: 12 }).map((_, i) => (
-                <tr key={i} className="border-b border-panel-border/30">
-                  <td colSpan={7} className="py-2 pl-4">
-                    <div className="h-4 bg-panel-hover rounded animate-pulse" />
-                  </td>
-                </tr>
-              ))
-            ) : filtered.length === 0 ? (
+              <SkeletonRows columns={7} />
+            ) : isError ? null : filtered.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center text-panel-muted">
-                  {search ? 'No matching entries' : 'No login records yet'}
+                  <EmptyState title={search ? "No matching entries" : "No login records yet"} description="Clear the search and filters to see all records." action="Show all records" onAction={() => { setSearch(''); setFilterTab('all'); refetch(); }} />
                 </td>
               </tr>
             ) : (
@@ -153,7 +152,7 @@ export default function LoginHistory() {
                   >
                     <td className="pl-4 py-2">
                       <span className={`inline-flex items-center gap-1.5 ${meta.color}`}>
-                        <Icon size={13} />
+                        <Icon size={14} />
                         <span className="hidden sm:inline">{meta.label}</span>
                       </span>
                     </td>
@@ -162,8 +161,8 @@ export default function LoginHistory() {
                     <td className="py-2 text-panel-muted">
                       <span className="inline-flex items-center gap-1">
                         {loc.note === 'private/local'
-                          ? <Globe size={11} className="text-panel-muted shrink-0" />
-                          : (loc.country ? <MapPin size={11} className="text-panel-cyan shrink-0" /> : null)}
+                          ? <Globe size={14} className="text-panel-muted shrink-0" />
+                          : (loc.country ? <MapPin size={14} className="text-panel-cyan shrink-0" /> : null)}
                         {locationText(loc)}
                       </span>
                     </td>
@@ -179,7 +178,7 @@ export default function LoginHistory() {
               })
             )}
           </tbody>
-        </table>
+        </Table>
       </div>
     </div>
   );

@@ -72,7 +72,7 @@ export default function ToastHost() {
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold leading-tight">{title}</p>
               {message && (
-                <p className="text-[11px] text-panel-muted mt-0.5 break-words leading-snug">{message}</p>
+                <p className="text-xs text-panel-muted mt-0.5 break-words leading-snug">{message}</p>
               )}
             </div>
             <button
@@ -80,7 +80,7 @@ export default function ToastHost() {
               className="text-panel-muted hover:text-panel-text shrink-0"
               aria-label="Close"
             >
-              <X size={12} />
+              <X size={14} />
             </button>
           </div>
         );

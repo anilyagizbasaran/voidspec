@@ -1,3 +1,4 @@
+import { Dialog } from '../ui/primitives.jsx';
 import React, { useState } from 'react';
 import { X, Check, LayoutGrid } from 'lucide-react';
 import { WIDGET_REGISTRY } from './widgetRegistry.js';
@@ -96,7 +97,7 @@ function PreviewPortRows() {
     <div className="flex flex-col gap-1 justify-center h-full px-2">
       {[22, 80, 443, 3000].map(port => (
         <div key={port} className="flex items-center gap-1.5">
-          <span className="text-[10px] font-mono text-panel-green w-8">{port}</span>
+          <span className="text-xs font-mono text-panel-green w-8">{port}</span>
           <div className="h-1 rounded-full flex-1 opacity-20 bg-white" />
         </div>
       ))}
@@ -105,7 +106,7 @@ function PreviewPortRows() {
 }
 
 const PREVIEWS = {
-  identity:     () => <div className="flex items-center gap-1.5 h-full px-1"><div className="w-2 h-2 rounded-full bg-panel-green animate-pulse" /><div className="h-1.5 rounded-full flex-1 opacity-20 bg-white" /><div className="h-1.5 rounded-full w-8 opacity-30 bg-white" /></div>,
+  identity:     () => <div className="flex items-center gap-1.5 h-full px-1"><div className="w-2 h-2 rounded-full bg-panel-green " /><div className="h-1.5 rounded-full flex-1 opacity-20 bg-white" /><div className="h-1.5 rounded-full w-8 opacity-30 bg-white" /></div>,
   cpu:          ({ color }) => <PreviewResourceCard color={color} />,
   memory:       ({ color }) => <PreviewResourceCard color={color} />,
   disk:         ({ color }) => <PreviewResourceCard color={color} />,
@@ -162,29 +163,29 @@ function WidgetCard({ id, reg, active, onToggle }) {
         <div className="flex items-start justify-between gap-1">
           <div className="flex items-center gap-1.5 min-w-0">
             {Icon && (
-              <Icon size={12} style={{ color: active ? reg.color : '#95a0aa' }} className="shrink-0 transition-colors" />
+              <Icon size={14} style={{ color: active ? reg.color : '#95a0aa' }} className="shrink-0 transition-colors" />
             )}
             <span className={`text-xs font-medium truncate transition-colors ${active ? 'text-panel-text' : 'text-panel-muted'}`}>
               {reg.label}
             </span>
           </div>
           <div className={`shrink-0 w-4 h-4 rounded-full flex items-center justify-center transition-all ${
-            active ? 'text-panel-accent' : 'text-panel-muted/30 group-hover:text-panel-muted/60'
+            active ? 'text-panel-accent' : 'text-panel-muted group-hover:text-panel-muted'
           }`} style={{ background: active ? `${reg.color}20` : undefined }}>
-            {active ? <Check size={9} /> : <span className="text-[11px] leading-none">+</span>}
+            {active ? <Check size={14} /> : <span className="text-xs leading-none">+</span>}
           </div>
         </div>
 
         {reg.description && (
-          <p className="text-[11px] text-panel-muted/60 leading-snug line-clamp-2">{reg.description}</p>
+          <p className="text-xs text-panel-muted leading-snug line-clamp-2">{reg.description}</p>
         )}
 
         <div className="mt-auto pt-1 flex items-center justify-between">
-          <span className="text-[10px] text-panel-muted/40 font-mono">
+          <span className="text-xs text-panel-muted font-mono">
             {reg.defaultLayout.w}×{reg.defaultLayout.h}
           </span>
-          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
-            active ? 'text-panel-green bg-panel-green/10' : 'text-panel-muted/40 bg-panel-hover'
+          <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
+            active ? 'text-panel-green bg-panel-green/10' : 'text-panel-muted bg-panel-hover'
           }`}>
             {active ? 'Active' : 'Hidden'}
           </span>
@@ -200,7 +201,7 @@ export default function WidgetGallery({ visible, onToggle, onClose }) {
   const hiddenCount  = Object.keys(WIDGET_REGISTRY).length - activeCount;
 
   return (
-    <div className="absolute inset-0 z-50 flex flex-col" style={{ background: 'rgba(27,34,41,0.97)', backdropFilter: 'blur(12px)' }}>
+    <Dialog title="Widget gallery" onClose={onClose} className="bg-panel-bg border border-panel-border">
 
       {/* ── Header ── */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-panel-border shrink-0">
@@ -211,8 +212,8 @@ export default function WidgetGallery({ visible, onToggle, onClose }) {
           <div>
             <h2 className="text-panel-text text-sm font-semibold">Widget Gallery</h2>
             <p className="text-panel-muted text-xs mt-0.5">
-              <span className="text-panel-green">{activeCount} aktif</span>
-              {hiddenCount > 0 && <span className="text-panel-muted/60">, {hiddenCount} gizli</span>}
+              <span className="text-panel-green">{activeCount} active</span>
+              {hiddenCount > 0 && <span className="text-panel-muted">, {hiddenCount} hidden</span>}
             </p>
           </div>
         </div>
@@ -223,10 +224,10 @@ export default function WidgetGallery({ visible, onToggle, onClose }) {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2.5 py-1 text-[11px] rounded-full transition-all ${
+              className={`px-2.5 py-1 text-xs rounded-full transition-all ${
                 filter === f
                   ? 'bg-panel-accent/15 border border-panel-accent/30 text-panel-accent'
-                  : 'text-panel-muted/60 hover:text-panel-muted border border-transparent'
+                  : 'text-panel-muted hover:text-panel-muted border border-transparent'
               }`}
             >
               {f === 'all' ? 'All' : f === 'active' ? 'Active' : 'Hidden'}
@@ -258,9 +259,9 @@ export default function WidgetGallery({ visible, onToggle, onClose }) {
           return (
             <div key={cat.key}>
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-xs text-panel-muted/70 font-medium">{cat.label}</span>
+                <span className="text-xs text-panel-muted font-medium">{cat.label}</span>
                 <div className="flex-1 h-px bg-panel-border/40" />
-                <span className="text-[11px] text-panel-muted/40">
+                <span className="text-xs text-panel-muted">
                   {widgets.filter(id => visible.includes(id)).length}/{widgets.length}
                 </span>
               </div>
@@ -289,7 +290,7 @@ export default function WidgetGallery({ visible, onToggle, onClose }) {
         ) && (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-panel-muted">
             <LayoutGrid size={28} className="opacity-20" />
-            <p className="text-sm opacity-40">
+            <p className="text-sm ">
               {filter === 'hidden' ? 'All widgets are active!' : 'No widgets found'}
             </p>
           </div>
@@ -298,15 +299,15 @@ export default function WidgetGallery({ visible, onToggle, onClose }) {
 
       {/* ── Footer ── */}
       <div className="shrink-0 px-6 py-3 border-t border-panel-border flex items-center justify-between">
-        <span className="text-[11px] text-panel-muted/50">Click a widget card to show or hide it</span>
+        <span className="text-xs text-panel-muted">Click a widget card to show or hide it</span>
         <button
           onClick={onClose}
           className="flex items-center gap-1.5 px-4 py-1.5 text-xs bg-panel-accent/15 border border-panel-accent/30 rounded text-panel-accent hover:bg-panel-accent/25 transition-all"
         >
-          <Check size={11} />
+          <Check size={14} />
           Done
         </button>
       </div>
-    </div>
+    </Dialog>
   );
 }

@@ -1,3 +1,8 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { Skeleton } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { PageHeader } from '../ui/primitives.jsx';
+import { Button } from '../ui/primitives.jsx';
 import React, { useMemo, useState } from 'react';
 import {
   useContainers, useImages, useImageAction,
@@ -75,14 +80,14 @@ function GroupNameInput({ initial = '', placeholder, onSubmit, onCancel, busy })
         aria-label="Group name"
         className="w-44 bg-panel-bg border border-panel-border rounded px-2.5 py-1 text-sm text-panel-text focus:outline-none focus:border-panel-accent"
       />
-      <button type="submit" disabled={busy || !value.trim()} title="Save"
+      <IconButton aria-label="Save" variant="ghost" type="submit" disabled={busy || !value.trim()} title="Save"
         className="p-1.5 rounded text-panel-accent hover:bg-panel-accent/10 disabled:opacity-40">
         <Check size={14} />
-      </button>
-      <button type="button" onClick={onCancel} title="Cancel"
+      </IconButton>
+      <IconButton aria-label="Cancel" variant="ghost" type="button" onClick={onCancel} title="Cancel"
         className="p-1.5 rounded text-panel-muted hover:text-panel-text hover:bg-panel-hover">
         <X size={14} />
-      </button>
+      </IconButton>
     </form>
   );
 }
@@ -139,7 +144,7 @@ function GroupSection({ section, collapsed, onToggle, groupState, onAssign }) {
         {renaming ? (
           <GroupNameInput initial={section.name} onSubmit={rename} onCancel={() => setRenaming(false)} busy={groupMut.isPending} />
         ) : (
-          <button
+          <Button variant="ghost"
             onClick={onToggle}
             aria-expanded={!collapsed}
             className="flex items-center gap-2 min-w-0 text-left rounded px-1 -mx-1"
@@ -147,7 +152,7 @@ function GroupSection({ section, collapsed, onToggle, groupState, onAssign }) {
             <ChevronRight size={14} className={`text-panel-muted shrink-0 transition-transform ${collapsed ? '' : 'rotate-90'}`} />
             <span className="text-panel-text font-semibold text-[15px] truncate">{section.name}</span>
             {section.kind === 'compose' && <span className="text-panel-muted-2 text-xs shrink-0">compose project</span>}
-          </button>
+          </Button>
         )}
 
         <span className="flex items-center gap-1.5 text-xs text-panel-muted shrink-0">
@@ -157,31 +162,31 @@ function GroupSection({ section, collapsed, onToggle, groupState, onAssign }) {
 
         <div className="ml-auto flex items-center gap-0.5">
           {canStart && (
-            <button onClick={() => runAction('start')} disabled={busy} className={`${btn} hover:text-panel-green hover:bg-panel-green/10`}>
-              <Play size={12} /> Start all
-            </button>
+            <Button variant="ghost" onClick={() => runAction('start')} disabled={busy} className={`${btn} hover:text-panel-green hover:bg-panel-green/10`}>
+              <Play size={14} /> Start all
+            </Button>
           )}
           {canStop && (
             <>
-              <button onClick={() => runAction('restart')} disabled={busy} className={`${btn} hover:text-panel-yellow hover:bg-panel-yellow/10`}>
-                <RotateCcw size={12} /> Restart
-              </button>
-              <button onClick={() => runAction('stop')} disabled={busy} className={`${btn} hover:text-panel-red hover:bg-panel-red/10`}>
-                <Square size={12} /> Stop all
-              </button>
+              <Button variant="ghost" onClick={() => runAction('restart')} disabled={busy} className={`${btn} hover:text-panel-yellow hover:bg-panel-yellow/10`}>
+                <RotateCcw size={14} /> Restart
+              </Button>
+              <Button variant="ghost" onClick={() => runAction('stop')} disabled={busy} className={`${btn} hover:text-panel-red hover:bg-panel-red/10`}>
+                <Square size={14} /> Stop all
+              </Button>
             </>
           )}
           {section.kind === 'custom' && !renaming && (
             <>
               <span className="w-px h-4 bg-panel-border mx-1" />
-              <button onClick={() => setRenaming(true)} title="Rename group" aria-label="Rename group"
+              <IconButton variant="ghost" onClick={() => setRenaming(true)} title="Rename group" aria-label="Rename group"
                 className="p-1.5 rounded text-panel-muted hover:text-panel-text hover:bg-panel-hover">
-                <Pencil size={12} />
-              </button>
-              <button onClick={remove} title="Delete group"
+                <Pencil size={14} />
+              </IconButton>
+              <Button variant="ghost" onClick={remove} title="Delete group"
                 className={`flex items-center gap-1 p-1.5 rounded text-xs transition-colors ${confirmDelete ? 'bg-panel-red text-white' : 'text-panel-muted hover:text-panel-red hover:bg-panel-red/10'}`}>
-                <Trash2 size={12} /> {confirmDelete && 'Delete group?'}
-              </button>
+                <Trash2 size={14} /> {confirmDelete && 'Delete group?'}
+              </Button>
             </>
           )}
         </div>
@@ -267,59 +272,57 @@ export default function ContainerList() {
 
   return (
     <div className="flex flex-col gap-4 h-full overflow-auto">
+      <PageHeader
+        title="Docker"
+        actions={(
+          <IconButton variant="ghost" onClick={() => { refetchC(); refetchI(); }} title="Refresh" aria-label="Refresh">
+            <RefreshCw size={16} />
+          </IconButton>
+        )}
+      />
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setTab('containers')} className={tabCls(tab === 'containers')}>
+        <Button variant="ghost" onClick={() => setTab('containers')} className={tabCls(tab === 'containers')}>
           Containers
           {containers && <span className="ml-2 text-xs text-panel-muted">{running}/{containers.length} running</span>}
-        </button>
-        <button onClick={() => setTab('images')} className={tabCls(tab === 'images')}>
+        </Button>
+        <Button variant="ghost" onClick={() => setTab('images')} className={tabCls(tab === 'images')}>
           Images
           {images && <span className="ml-2 text-xs text-panel-muted">{images.length}</span>}
-        </button>
+        </Button>
 
         {tab === 'containers' && (
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted pointer-events-none" />
+          <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:flex-none">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted pointer-events-none" />
               <input
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search containers"
                 aria-label="Search containers"
-                className="w-48 bg-panel-bg border border-panel-border rounded pl-8 pr-2.5 py-1 text-sm text-panel-text focus:outline-none focus:border-panel-accent"
+                className="w-full sm:w-48 bg-panel-bg border border-panel-border rounded pl-8 pr-2.5 py-1 text-sm text-panel-text focus:outline-none focus:border-panel-accent"
               />
             </div>
             {creating ? (
               <GroupNameInput placeholder="Group name, e.g. WordPick" onSubmit={createGroup}
                 onCancel={() => setCreating(false)} busy={groupMut.isPending} />
             ) : (
-              <button onClick={() => setCreating(true)}
-                className="flex items-center gap-1.5 px-3 py-1 text-sm rounded bg-panel-accent text-panel-bg font-medium hover:bg-panel-accent/90">
+              <Button variant="secondary" onClick={() => setCreating(true)}>
                 <FolderPlus size={14} /> New group
-              </button>
+              </Button>
             )}
           </div>
         )}
-
-        <button onClick={() => { refetchC(); refetchI(); }} title="Refresh" aria-label="Refresh"
-          className={`${tab === 'containers' ? '' : 'ml-auto'} p-1.5 rounded text-panel-muted hover:text-panel-text hover:bg-panel-hover`}>
-          <RefreshCw size={14} />
-        </button>
       </div>
 
       {tab === 'containers' && (
         cLoading ? (
-          <div className="flex flex-col gap-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-28 bg-panel-surface border border-panel-border rounded-md animate-pulse" />
-            ))}
-          </div>
+          <Skeleton />
         ) : cError ? (
-          <div className="text-panel-red text-sm py-8 text-center">Could not load containers. Check that the Docker service is running.</div>
+          <EmptyState title="Could not load containers" description="Check that the Docker service is running, then try again." action="Refresh" onAction={() => refetchC()} />
         ) : !containers?.length ? (
-          <p className="text-panel-muted text-sm">No containers on this server.</p>
+          <EmptyState title="No containers on this server" description="Deploy a container on your server, then refresh this list." action="Refresh" onAction={() => refetchC()} />
         ) : !sections.length ? (
-          <p className="text-panel-muted text-sm">No containers match “{query}”.</p>
+          <EmptyState title="No matching containers" description="Try a different name, image, or project." action="Clear search" onAction={() => setQuery('')} />
         ) : (
           <div className="flex flex-col gap-3">
             {sections.map(s => (
@@ -343,21 +346,17 @@ export default function ContainerList() {
               placeholder="nginx:latest, ubuntu:22.04, ..."
               className="flex-1 bg-panel-bg border border-panel-border rounded px-3 py-1.5 text-sm text-panel-text focus:outline-none focus:border-panel-accent"
             />
-            <button onClick={handlePull} disabled={pulling || !pullImage.trim()}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-panel-accent/20 text-panel-accent text-sm rounded hover:bg-panel-accent/30 disabled:opacity-50">
-              <Download size={13} />
+            <Button variant="secondary" onClick={handlePull} disabled={pulling || !pullImage.trim()}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded disabled:opacity-50">
+              <Download size={14} />
               {pulling ? 'Pulling…' : 'Pull image'}
-            </button>
+            </Button>
           </div>
 
           {iLoading ? (
-            <div className="flex flex-col gap-2">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-12 bg-panel-surface border border-panel-border rounded-md animate-pulse" />
-              ))}
-            </div>
+            <Skeleton />
           ) : iError ? (
-            <div className="text-panel-red text-sm py-4 text-center">Could not load images.</div>
+            <EmptyState title="Could not load images" description="Check the Docker service and try again." action="Refresh" onAction={() => refetchI()} />
           ) : (
             <div className="flex flex-col gap-2">
               {images?.map(img => (
@@ -367,10 +366,10 @@ export default function ContainerList() {
                     <div className="text-sm text-panel-text truncate font-mono">{img.tags?.[0] || '<none>'}</div>
                     <div className="text-xs text-panel-muted">{img.shortId}, {formatBytes(img.size)}</div>
                   </div>
-                  <button onClick={() => imageAction({ action: 'remove', id: img.id })} title="Remove image" aria-label="Remove image"
+                  <IconButton variant="ghost" onClick={() => imageAction({ action: 'remove', id: img.id })} title="Remove image" aria-label="Remove image"
                     className="text-panel-muted hover:text-panel-red p-1 rounded hover:bg-panel-hover">
-                    <Trash2 size={13} />
-                  </button>
+                    <Trash2 size={14} />
+                  </IconButton>
                 </div>
               ))}
             </div>

@@ -34,13 +34,13 @@ const WidgetDiskIO = React.memo(function WidgetDiskIO() {
     <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-panel-border shrink-0">
         <div className="flex items-center gap-2">
-          <HardDrive size={13} className="text-panel-muted" />
+          <HardDrive size={14} className="text-panel-muted" />
           <span className="text-[13px] font-medium text-panel-muted">
             {bp.compact ? 'Disk I/O' : 'Disk I/O history'}
           </span>
         </div>
         {latest && (
-          <div className="flex items-center gap-3 text-[11px] font-mono tabular-nums">
+          <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
             <span className="text-panel-green">↓ {fmtBytes(latest.readRaw)}/s</span>
             {!bp.compact && <span className="text-panel-yellow">↑ {fmtBytes(latest.writeRaw)}/s</span>}
           </div>
@@ -60,11 +60,11 @@ const WidgetDiskIO = React.memo(function WidgetDiskIO() {
               </linearGradient>
             </defs>
             {!bp.compact && (
-              <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 9 }} tickLine={false} axisLine={false} interval={14} />
+              <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} interval={14} />
             )}
-            <YAxis tick={{ fill: '#95a0aa', fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}k`} />
+            <YAxis tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}k`} />
             <Tooltip
-              contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 11, padding: '4px 8px' }}
+              contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 12, padding: '4px 8px' }}
               labelStyle={{ color: '#95a0aa', marginBottom: 2 }}
               formatter={(val, key, props) => {
                 const raw = key === 'read' ? props.payload.readRaw : props.payload.writeRaw;

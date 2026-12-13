@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { SkeletonRows } from '../ui/primitives.jsx';
+import { Dialog, IconButton } from '../ui/primitives.jsx';
+import { Button, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Activity, Search, AlertTriangle, X, RefreshCw, ChevronUp, ChevronDown } from 'lucide-react';
 import { useProcesses, useKillProcess } from '../../hooks/useProcesses.js';
@@ -21,8 +25,8 @@ const STATE_COLOR = {
 const STATE_LABEL = { R: 'Running', S: 'Sleep', D: 'Disk wait', Z: 'Zombie', T: 'Stopped', I: 'Idle' };
 
 function SortIcon({ col, sortBy, sortDir }) {
-  if (sortBy !== col) return <ChevronUp size={11} className="opacity-20" />;
-  return sortDir === 'asc' ? <ChevronUp size={11} className="text-panel-accent" /> : <ChevronDown size={11} className="text-panel-accent" />;
+  if (sortBy !== col) return <ChevronUp size={14} className="opacity-20" />;
+  return sortDir === 'asc' ? <ChevronUp size={14} className="text-panel-accent" /> : <ChevronDown size={14} className="text-panel-accent" />;
 }
 
 function KillModal({ proc, onClose, onKill, loading }) {
@@ -38,14 +42,14 @@ function KillModal({ proc, onClose, onKill, loading }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Kill" onClose={onClose}>
       <div ref={panelRef} className="bg-panel-surface border border-panel-border rounded-md p-5 w-full max-w-sm">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-panel-yellow" />
           <h3 className="text-panel-text text-sm font-medium">Send Signal</h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text">
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text">
             <X size={14} />
-          </button>
+          </IconButton>
         </div>
         <p className="text-panel-muted text-xs mb-4">
           Process: <span className="text-panel-text font-mono">{proc.name}</span>
@@ -53,7 +57,7 @@ function KillModal({ proc, onClose, onKill, loading }) {
         </p>
         <div className="flex gap-2 mb-4">
           {['SIGTERM', 'SIGKILL', 'SIGHUP', 'SIGSTOP'].map(s => (
-            <button
+            <Button variant="ghost"
               key={s}
               onClick={() => setSignal(s)}
               className={`px-2.5 py-1.5 text-xs rounded font-mono border transition-colors ${
@@ -63,7 +67,7 @@ function KillModal({ proc, onClose, onKill, loading }) {
               }`}
             >
               {s}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="text-xs text-panel-muted mb-4">
@@ -73,10 +77,10 @@ function KillModal({ proc, onClose, onKill, loading }) {
           {signal === 'SIGSTOP' && 'Pause execution — resume with SIGCONT.'}
         </div>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             onClick={() => onKill(signal)}
             disabled={loading}
             className={`px-3 py-1.5 text-xs rounded disabled:opacity-40 transition-colors ${
@@ -86,10 +90,10 @@ function KillModal({ proc, onClose, onKill, loading }) {
             }`}
           >
             {loading ? 'Sending…' : `Send ${signal}`}
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -103,7 +107,7 @@ export default function ProcessList() {
 
   // "show all" açıkken sunucudan da geniş liste isteniyor; normalde 300 kayıt
   // yetiyor ve boşuna yüzlerce satır serileştirilmiyor.
-  const { data, isLoading, refetch, isFetching } = useProcesses({ limit: showAll ? 2000 : 300 });
+  const { data, isLoading, refetch, isFetching, isError } = useProcesses({ limit: showAll ? 2000 : 300 });
   const killMutation = useKillProcess();
 
   function handleSort(col) {
@@ -161,11 +165,11 @@ export default function ProcessList() {
   return (
     <div className="p-4 h-full overflow-auto flex flex-col gap-4">
       {/* Header */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <Activity size={15} className="text-panel-muted" />
           Processes
-        </h2>
+        </>} actions={<>
+
         {data && (
           <div className="flex gap-3 text-xs text-panel-muted">
             <span>Total: <span className="text-panel-text">{data.total}</span></span>
@@ -174,19 +178,19 @@ export default function ProcessList() {
             {data.blocked > 0 && <span className="text-panel-red">Blocked: {data.blocked}</span>}
           </div>
         )}
-        <button
+        <IconButton aria-label="Refresh" variant="ghost"
           onClick={() => refetch()}
           disabled={isFetching}
           className="ml-auto p-1.5 text-panel-muted hover:text-panel-text disabled:opacity-40"
           title="Refresh"
         >
-          <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-        </button>
-      </div>
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+        </IconButton>
+      </>} />
 
       {/* Search */}
       <div className="relative">
-        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-panel-muted" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-panel-muted" />
         <input
           type="text"
           value={filter}
@@ -195,15 +199,15 @@ export default function ProcessList() {
           className="w-full bg-panel-surface border border-panel-border rounded-md px-3 py-2 pl-8 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent font-mono"
         />
         {filter && (
-          <button onClick={() => setFilter('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
-            <X size={13} />
-          </button>
+          <IconButton aria-label="Close" variant="ghost" onClick={() => setFilter('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
+            <X size={14} />
+          </IconButton>
         )}
       </div>
 
       {/* Table */}
       <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto">
-        <table className="w-full text-xs">
+        <Table className="w-full text-xs">
           <thead className="text-panel-muted border-b border-panel-border sticky top-0 bg-panel-surface">
             <tr>
               <ColHeader col="pid" label="PID" className="pl-4 w-16" />
@@ -219,14 +223,10 @@ export default function ProcessList() {
           </thead>
           <tbody>
             {isLoading ? (
-              Array.from({ length: 10 }).map((_, i) => (
-                <tr key={i} className="border-b border-panel-border/30">
-                  <td colSpan={9} className="py-2 pl-4"><div className="h-4 bg-panel-hover rounded animate-pulse" /></td>
-                </tr>
-              ))
-            ) : filtered.length === 0 ? (
+              <SkeletonRows columns={9} />
+            ) : isError ? null : filtered.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-8 text-center text-panel-muted">No processes found</td>
+                <td colSpan={9} className="py-8 text-center text-panel-muted"><EmptyState title="No processes found" description="Clear the filter and refresh the process list." action="Clear and refresh" onAction={() => { setFilter(''); refetch(); }} /></td>
               </tr>
             ) : (
               filtered.map(p => (
@@ -248,28 +248,28 @@ export default function ProcessList() {
                     {p.command}
                   </td>
                   <td className="py-1.5 pr-4 text-right">
-                    <button
+                    <Button variant="ghost"
                       onClick={() => setKillTarget(p)}
                       className="px-2 py-0.5 text-xs rounded border border-panel-border text-panel-muted hover:text-panel-red hover:border-panel-red transition-colors"
                     >
                       Kill
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))
             )}
           </tbody>
-        </table>
+        </Table>
       </div>
 
       {/* Show more */}
       {!showAll && data && data.list?.length > 50 && (
-        <button
+        <Button variant="ghost"
           onClick={() => setShowAll(true)}
           className="text-xs text-panel-muted hover:text-panel-text py-2 text-center"
         >
           Showing 50 of {data.total ?? data.list.length} — show all
-        </button>
+        </Button>
       )}
 
       {/* Kill modal */}

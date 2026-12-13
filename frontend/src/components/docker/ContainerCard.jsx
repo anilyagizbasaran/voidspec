@@ -1,3 +1,4 @@
+import { Button, StatusBadge } from '../ui/primitives.jsx';
 import React, { useState } from 'react';
 import { Play, Square, RotateCcw, Trash2, ScrollText, ShieldCheck } from 'lucide-react';
 import { useContainerAction } from '../../hooks/useDocker.js';
@@ -46,12 +47,12 @@ export default function ContainerCard({ container, groups = [], assignedGroupId 
             <span className="text-panel-text font-medium text-sm truncate font-mono">{container.name}</span>
             {container.self && (
               <span title="The panel's own container: it cannot be stopped or removed from here"
-                className="flex items-center gap-1 text-[11px] text-panel-muted shrink-0">
-                <ShieldCheck size={12} /> Panel
+                className="flex items-center gap-1 text-xs text-panel-muted shrink-0">
+                <ShieldCheck size={14} /> Panel
               </span>
             )}
           </div>
-          {!isRunning && <span className="text-xs shrink-0 text-panel-red">{cfg.label}</span>}
+          {!isRunning && <StatusBadge status={container.state === 'exited' ? 'danger' : container.state === 'paused' ? 'warning' : 'neutral'}>{cfg.label}</StatusBadge>}
         </div>
 
         {/* Image */}
@@ -61,17 +62,17 @@ export default function ContainerCard({ container, groups = [], assignedGroupId 
         {isRunning && (
           <div className="grid grid-cols-3 gap-1.5 text-xs">
             <div className="bg-panel-bg rounded px-2 py-1">
-              <div className="text-panel-muted text-[11px] mb-0.5">CPU</div>
+              <div className="text-panel-muted text-xs mb-0.5">CPU</div>
               <div className={`font-medium tabular-nums ${(container.cpu||0) > 50 ? 'text-panel-red' : (container.cpu||0) > 20 ? 'text-panel-yellow' : 'text-panel-text'}`}>
                 {container.cpu?.toFixed(1) ?? '0.0'}%
               </div>
             </div>
             <div className="bg-panel-bg rounded px-2 py-1">
-              <div className="text-panel-muted text-[11px] mb-0.5">Memory</div>
+              <div className="text-panel-muted text-xs mb-0.5">Memory</div>
               <div className="font-medium tabular-nums text-panel-text">{formatBytes(container.memory?.used)}</div>
             </div>
             <div className="bg-panel-bg rounded px-2 py-1">
-              <div className="text-panel-muted text-[11px] mb-0.5">Ports</div>
+              <div className="text-panel-muted text-xs mb-0.5">Ports</div>
               <div className="font-medium tabular-nums text-panel-text truncate">
                 {ports.length ? ports.map(p => p.PublicPort).join(', ') : '—'}
               </div>
@@ -82,24 +83,24 @@ export default function ContainerCard({ container, groups = [], assignedGroupId 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-1 mt-auto pt-2 border-t border-panel-border/50">
           {isRunning ? (!container.self && (
-            <button onClick={() => handleAction('stop')} disabled={isPending}
-              className="flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap text-panel-muted hover:text-panel-red hover:bg-panel-red/10 rounded transition-colors">
-              <Square size={11} /> Stop
-            </button>
+            <Button variant="danger" onClick={() => handleAction('stop')} disabled={isPending}
+              className="flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap text-panel-muted rounded transition-colors">
+              <Square size={14} /> Stop
+            </Button>
           )) : (
-            <button onClick={() => handleAction('start')} disabled={isPending}
-              className="flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap text-panel-muted hover:text-panel-green hover:bg-panel-green/10 rounded transition-colors">
-              <Play size={11} /> Start
-            </button>
+            <Button variant="secondary" onClick={() => handleAction('start')} disabled={isPending}
+              className="flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap text-panel-muted rounded transition-colors">
+              <Play size={14} /> Start
+            </Button>
           )}
-          <button onClick={() => handleAction('restart')} disabled={isPending}
+          <Button variant="ghost" onClick={() => handleAction('restart')} disabled={isPending}
             className="flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap text-panel-muted hover:text-panel-yellow hover:bg-panel-yellow/10 rounded transition-colors">
-            <RotateCcw size={11} /> Restart
-          </button>
-          <button onClick={() => setShowLogs(v => !v)}
+            <RotateCcw size={14} /> Restart
+          </Button>
+          <Button variant="ghost" onClick={() => setShowLogs(v => !v)}
             className={`flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap rounded transition-colors ${showLogs ? 'text-panel-cyan bg-panel-cyan/10' : 'text-panel-muted hover:text-panel-cyan hover:bg-panel-cyan/10'}`}>
-            <ScrollText size={11} /> Logs
-          </button>
+            <ScrollText size={14} /> Logs
+          </Button>
           {onAssign && (
             <select
               value={assignedGroupId || ''}
@@ -108,19 +109,19 @@ export default function ContainerCard({ container, groups = [], assignedGroupId 
               title="Change group"
               className="ml-auto max-w-[10rem] min-w-0 bg-panel-bg border border-panel-border rounded px-1.5 py-1 text-xs text-panel-muted hover:text-panel-text focus:outline-none focus:border-panel-accent"
             >
-              <option value="">{container.project ? `Otomatik: ${container.project}` : 'Otomatik'}</option>
+              <option value="">{container.project ? `Automatic: ${container.project}` : 'Automatic'}</option>
               {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
           )}
           {!container.self && (
-          <button onClick={() => handleAction('remove')} disabled={isPending}
+          <Button variant="ghost" onClick={() => handleAction('remove')} disabled={isPending}
             title="Remove container" aria-label="Remove container"
             className={`${onAssign ? '' : 'ml-auto'} flex items-center gap-1 px-2 py-1.5 text-xs whitespace-nowrap rounded transition-colors ${
               confirmRemove ? 'text-white bg-panel-red' : 'text-panel-muted hover:text-panel-red hover:bg-panel-red/10'
             }`}>
-            <Trash2 size={11} />
+            <Trash2 size={14} />
             {confirmRemove ? 'Silinsin mi?' : ''}
-          </button>
+          </Button>
           )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Skeleton } from '../ui/primitives.jsx';
 import React, { useState } from 'react';
 import { Shield, RefreshCw } from 'lucide-react';
 import { usePorts } from '../../hooks/useHardwareInfo.js';
@@ -23,7 +24,7 @@ export default function PortsTable() {
   return (
     <div className="bg-panel-surface border border-panel-border rounded-md p-4">
       <div className="flex items-center gap-2 mb-3">
-        <Shield size={13} className="text-panel-muted" />
+        <Shield size={14} className="text-panel-muted" />
         <span className="text-panel-muted text-sm font-medium">Listening ports</span>
         <span className="ml-1 text-panel-muted text-xs">({data?.ports?.length ?? '…'})</span>
         <button
@@ -32,7 +33,7 @@ export default function PortsTable() {
           className="ml-auto p-1 text-panel-muted hover:text-panel-text disabled:opacity-40"
           title="Refresh"
         >
-          <RefreshCw size={12} className={isFetching ? 'animate-spin' : ''} />
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
         </button>
       </div>
 
@@ -47,9 +48,7 @@ export default function PortsTable() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-1">
-          {[1,2,3,4].map(i => <div key={i} className="h-6 bg-panel-hover rounded animate-pulse" />)}
-        </div>
+        <Skeleton />
       ) : ports.length === 0 ? (
         <p className="text-panel-muted text-xs py-2">{filter ? 'No matching ports' : 'No listening ports found'}</p>
       ) : (

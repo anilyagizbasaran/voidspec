@@ -43,7 +43,7 @@ export default function NetworkPanel({ stats, hardware }) {
       {/* Bandwidth Chart */}
       <div className="bg-panel-surface border border-panel-border rounded-md p-4">
         <div className="flex items-center gap-2 mb-4">
-          <Network size={13} className="text-panel-muted" />
+          <Network size={14} className="text-panel-muted" />
           <span className="text-panel-muted text-sm font-medium">Network traffic, last 60 seconds</span>
         </div>
         <ResponsiveContainer width="100%" height={160}>
@@ -58,15 +58,15 @@ export default function NetworkPanel({ stats, hardware }) {
                 <stop offset="95%" stopColor="#eea53b" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 10 }} tickLine={false} axisLine={false} interval={9} />
-            <YAxis tick={{ fill: '#95a0aa', fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}K`} />
+            <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} interval={9} />
+            <YAxis tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}K`} />
             <Tooltip
-              contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 11 }}
+              contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 12 }}
               labelStyle={{ color: '#95a0aa' }}
               formatter={(val, name) => [`${val} KB/s`, name === 'rx' ? '↓ Download' : '↑ Upload']}
             />
             <Legend
-              wrapperStyle={{ fontSize: 11, color: '#95a0aa' }}
+              wrapperStyle={{ fontSize: 12, color: '#95a0aa' }}
               formatter={name => name === 'rx' ? '↓ Download' : '↑ Upload'}
             />
             <Area type="monotone" dataKey="rx" stroke="#3fcf6b" strokeWidth={1.5} fill="url(#rx)" dot={false} name="rx" />
@@ -78,7 +78,7 @@ export default function NetworkPanel({ stats, hardware }) {
       {/* Interface Table */}
       <div className="bg-panel-surface border border-panel-border rounded-md p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Wifi size={13} className="text-panel-muted" />
+          <Wifi size={14} className="text-panel-muted" />
           <span className="text-panel-muted text-sm font-medium">Network interfaces</span>
         </div>
 

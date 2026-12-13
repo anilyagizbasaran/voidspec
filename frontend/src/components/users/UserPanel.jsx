@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { Skeleton, SkeletonRows } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { Button, Dialog, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState } from 'react';
 import {
   Users, Plus, Trash2, RefreshCw, X, Check, Key, Lock, Unlock,
@@ -39,17 +43,17 @@ function UserDetail({ username, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="User Detail" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-xl h-[85vh] flex flex-col">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-panel-border shrink-0">
-          <Shield size={13} className="text-panel-muted" />
+          <Shield size={14} className="text-panel-muted" />
           <span className="text-panel-text text-sm font-mono font-medium">{username}</span>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
 
         <div className="flex-1 overflow-auto p-4 space-y-4">
           {isLoading ? (
-            <div className="space-y-2">{[1,2,3].map(i => <div key={i} className="h-8 bg-panel-hover rounded animate-pulse" />)}</div>
+            <Skeleton />
           ) : !data ? null : (
             <>
               {/* Info grid */}
@@ -99,19 +103,19 @@ function UserDetail({ username, onClose }) {
               <div>
                 <p className="text-panel-muted text-sm font-medium mb-2">Authorized SSH keys ({data.sshKeys?.length || 0})</p>
                 <div className="space-y-1.5 mb-3">
-                  {data.sshKeys?.length === 0 && <p className="text-panel-muted text-xs">No keys</p>}
+                  {data.sshKeys?.length === 0 && <p className="text-panel-muted text-xs">No SSH keys. Paste a public key below to add access.</p>}
                   {data.sshKeys?.map(k => (
                     <div key={k.idx} className="flex items-center gap-2 bg-panel-bg rounded p-2 text-xs">
-                      <Key size={11} className="text-panel-muted shrink-0" />
+                      <Key size={14} className="text-panel-muted shrink-0" />
                       <div className="flex-1 min-w-0">
                         <span className="font-mono text-panel-cyan">{k.type}</span>
                         <span className="font-mono text-panel-muted ml-2">{k.key}</span>
                         {k.comment && <span className="text-panel-muted ml-2">({k.comment})</span>}
                       </div>
-                      <button onClick={() => handleDelKey(k.idx)}
+                      <IconButton aria-label="Close" variant="ghost" onClick={() => handleDelKey(k.idx)}
                         className="p-1 text-panel-muted hover:text-panel-red shrink-0">
-                        <X size={11} />
-                      </button>
+                        <X size={14} />
+                      </IconButton>
                     </div>
                   ))}
                 </div>
@@ -122,13 +126,13 @@ function UserDetail({ username, onClose }) {
                     placeholder="ssh-ed25519 AAAA… comment"
                     className="flex-1 bg-panel-bg border border-panel-border rounded px-3 py-1.5 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent font-mono"
                   />
-                  <button
+                  <Button variant="secondary"
                     onClick={handleAddKey}
                     disabled={!newKey.trim() || addKey.isPending}
-                    className="px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 disabled:opacity-40 flex items-center gap-1"
+                    className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1"
                   >
-                    <Plus size={11} /> Add
-                  </button>
+                    <Plus size={14} /> Add
+                  </Button>
                 </div>
               </div>
             </>
@@ -142,7 +146,7 @@ function UserDetail({ username, onClose }) {
           }`}>{toast.msg}</div>
         )}
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -156,12 +160,12 @@ function CreateUserModal({ onClose, onCreate, loading }) {
   const valid = username.trim() && password.length >= 8;
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Create User" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-md p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Users size={14} className="text-panel-muted" />
           <h3 className="text-panel-text text-sm font-medium">Create User</h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
 
         <div className="space-y-3">
@@ -173,7 +177,7 @@ function CreateUserModal({ onClose, onCreate, loading }) {
           </div>
 
           <div>
-            <label className="text-panel-muted text-xs block mb-1.5">Password <span className="text-panel-muted/50">(min 8 chars)</span></label>
+            <label className="text-panel-muted text-xs block mb-1.5">Password <span className="text-panel-muted">(min 8 chars)</span></label>
             <div className="relative">
               <input
                 type={showPw ? 'text' : 'password'}
@@ -181,10 +185,10 @@ function CreateUserModal({ onClose, onCreate, loading }) {
                 onChange={e => setPassword(e.target.value)}
                 className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2 text-xs text-panel-text focus:outline-none focus:border-panel-accent pr-8"
               />
-              <button onClick={() => setShowPw(v => !v)}
+              <Button variant="ghost" onClick={() => setShowPw(v => !v)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
-                {showPw ? <EyeOff size={13} /> : <Eye size={13} />}
-              </button>
+                {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
+              </Button>
             </div>
             {password && password.length < 8 && (
               <p className="text-panel-red text-xs mt-1">Too short</p>
@@ -212,15 +216,15 @@ function CreateUserModal({ onClose, onCreate, loading }) {
         </div>
 
         <div className="flex gap-2 justify-end pt-1">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button disabled={!valid || loading} onClick={() => onCreate({ username, password, shell, sudo })}
-            className="px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 disabled:opacity-40 flex items-center gap-1.5">
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />}
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="secondary" disabled={!valid || loading} onClick={() => onCreate({ username, password, shell, sudo })}
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Check size={14} />}
             Create
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -229,35 +233,35 @@ function ChangePasswordModal({ username, onClose, onSave, loading }) {
   const [password, setPassword] = useState('');
   const [showPw,   setShowPw]   = useState(false);
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Change Password" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Key size={14} className="text-panel-muted" />
           <h3 className="text-panel-text text-sm font-medium">Change Password — <span className="font-mono">{username}</span></h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
         <div className="relative">
           <input type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
             placeholder="New password (min 8 chars)"
             className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent pr-8" />
-          <button onClick={() => setShowPw(v => !v)}
+          <Button variant="ghost" onClick={() => setShowPw(v => !v)}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
-            {showPw ? <EyeOff size={13} /> : <Eye size={13} />}
-          </button>
+            {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
+          </Button>
         </div>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button disabled={password.length < 8 || loading} onClick={() => onSave(password)}
-            className="px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 disabled:opacity-40 flex items-center gap-1.5">
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} Save
-          </button>
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="secondary" disabled={password.length < 8 || loading} onClick={() => onSave(password)}
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Check size={14} />} Save
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
-// ── Main ─────────────────────────────────────────────────────────────────────
+// ── Main ──────</div>─────────────────────────────────────────────────────────
 export default function UserPanel() {
   const [createOpen, setCreateOpen]   = useState(false);
   const [detailUser, setDetailUser]   = useState(null);
@@ -266,7 +270,7 @@ export default function UserPanel() {
   const [removeHome, setRemoveHome]   = useState(false);
   const [toast,      setToast]        = useState(null);
 
-  const { data, isLoading, refetch, isFetching } = useUsers();
+  const { data, isLoading, refetch, isFetching, isError } = useUsers();
   const createMut  = useCreateUser();
   const deleteMut  = useDeleteUser();
   const lockMut    = useLockUser();
@@ -309,25 +313,26 @@ export default function UserPanel() {
 
   return (
     <div className="p-4 h-full flex flex-col gap-4 overflow-auto">
+      {isError && <EmptyState title="Could not load this panel" description="Check your connection and try again." action="Refresh" onAction={() => refetch()} />}
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <Users size={15} className="text-panel-muted" />
           Users
-        </h2>
-        <button onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30">
-          <Plus size={12} /> New User
-        </button>
-        <button onClick={() => refetch()} disabled={isFetching}
+        </>} actions={<>
+
+        <Button variant="secondary" onClick={() => setCreateOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded">
+          <Plus size={14} /> New User
+        </Button>
+        <IconButton aria-label="Refresh" variant="ghost" onClick={() => refetch()} disabled={isFetching}
           className="ml-auto p-1.5 text-panel-muted hover:text-panel-text disabled:opacity-40">
-          <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-        </button>
-      </div>
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+        </IconButton>
+      </>} />
 
       {/* Table */}
       <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto">
-        <table className="w-full text-xs">
+        <Table className="w-full text-xs">
           <thead className="text-panel-muted border-b border-panel-border">
             <tr>
               <th className="text-left pl-4 py-2 font-normal">User</th>
@@ -340,13 +345,9 @@ export default function UserPanel() {
           </thead>
           <tbody>
             {isLoading ? (
-              Array.from({length: 3}).map((_, i) => (
-                <tr key={i} className="border-b border-panel-border/30">
-                  <td colSpan={6} className="py-2 pl-4"><div className="h-6 bg-panel-hover rounded animate-pulse" /></td>
-                </tr>
-              ))
-            ) : users.length === 0 ? (
-              <tr><td colSpan={6} className="py-10 text-center text-panel-muted">No users found</td></tr>
+              <SkeletonRows columns={6} />
+            ) : isError ? null : users.length === 0 ? (
+              <tr><td colSpan={6} className="py-10 text-center text-panel-muted"><EmptyState title="No users found" description="Refresh the user list or use New user to create an account." action="Refresh" onAction={() => refetch()} /></td></tr>
             ) : (
               users.map(user => (
                 <tr key={user.username} className={`border-b border-panel-border/30 last:border-0 hover:bg-panel-hover/20 ${user.locked ? 'opacity-60' : ''}`}>
@@ -387,32 +388,32 @@ export default function UserPanel() {
                   <td className="py-2.5 pr-4">
                     <div className="flex items-center justify-end gap-0.5">
                       {/* Detail */}
-                      <button onClick={() => setDetailUser(user.username)}
+                      <IconButton aria-label="Details & SSH keys" variant="ghost" onClick={() => setDetailUser(user.username)}
                         title="Details & SSH keys"
                         className="p-1.5 text-panel-muted hover:text-panel-accent rounded transition-colors">
-                        <Key size={13} />
-                      </button>
+                        <Key size={14} />
+                      </IconButton>
                       {/* Change password */}
-                      <button onClick={() => setPwUser(user)}
+                      <IconButton aria-label="Change password" variant="ghost" onClick={() => setPwUser(user)}
                         title="Change password"
                         className="p-1.5 text-panel-muted hover:text-panel-cyan rounded transition-colors">
-                        <ChevronRight size={13} />
-                      </button>
+                        <ChevronRight size={14} />
+                      </IconButton>
                       {/* Lock / unlock */}
                       {user.username !== 'root' && (
-                        <button onClick={() => handleLock(user)}
+                        <Button variant="ghost" onClick={() => handleLock(user)}
                           title={user.locked ? 'Unlock' : 'Lock'}
                           className={`p-1.5 rounded transition-colors ${user.locked ? 'text-panel-yellow hover:text-panel-green' : 'text-panel-muted hover:text-panel-yellow'}`}>
-                          {user.locked ? <Unlock size={13} /> : <Lock size={13} />}
-                        </button>
+                          {user.locked ? <Unlock size={14} /> : <Lock size={14} />}
+                        </Button>
                       )}
                       {/* Delete */}
                       {user.username !== 'root' && (
-                        <button onClick={() => { setDeleteUser(user); setRemoveHome(false); }}
+                        <IconButton aria-label="Delete user" variant="ghost" onClick={() => { setDeleteUser(user); setRemoveHome(false); }}
                           title="Delete user"
                           className="p-1.5 text-panel-muted hover:text-panel-red rounded transition-colors">
-                          <Trash2 size={13} />
-                        </button>
+                          <Trash2 size={14} />
+                        </IconButton>
                       )}
                     </div>
                   </td>
@@ -420,12 +421,12 @@ export default function UserPanel() {
               ))
             )}
           </tbody>
-        </table>
+        </Table>
       </div>
 
       {/* Delete confirm */}
       {deleteUser && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <Dialog title="Delete user" onClose={() => setDeleteUser(null)}>
           <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <AlertTriangle size={14} className="text-panel-yellow" />
@@ -437,14 +438,14 @@ export default function UserPanel() {
               <span className="text-xs text-panel-text">Also delete home directory <span className="text-panel-muted">({deleteUser.home})</span></span>
             </label>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setDeleteUser(null)} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-              <button disabled={deleteMut.isPending} onClick={handleDelete}
-                className="px-3 py-1.5 text-xs bg-panel-red/20 text-panel-red rounded hover:bg-panel-red/30 disabled:opacity-40 flex items-center gap-1.5">
-                {deleteMut.isPending ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />} Delete
-              </button>
+              <Button variant="ghost" onClick={() => setDeleteUser(null)} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+              <Button variant="danger" disabled={deleteMut.isPending} onClick={handleDelete}
+                className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+                {deleteMut.isPending ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />} Delete
+              </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Modals */}

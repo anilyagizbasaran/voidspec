@@ -1,3 +1,4 @@
+import { Skeleton } from '../../ui/primitives.jsx';
 import React from 'react';
 import { Cpu } from 'lucide-react';
 import { useSystemStats } from '../../../hooks/useSystemStats.js';
@@ -24,11 +25,11 @@ const WidgetCpuCores = React.memo(function WidgetCpuCores() {
     <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-panel-border shrink-0">
         <div className="flex items-center gap-2">
-          <Cpu size={13} className="text-panel-muted" />
+          <Cpu size={14} className="text-panel-muted" />
           <span className="text-[13px] font-medium text-panel-muted">Per-core CPU</span>
         </div>
         {overall != null && (
-          <span className={`text-[11px] font-mono tabular-nums font-semibold ${coreColor(overall).text}`}>
+          <span className={`text-xs font-mono tabular-nums font-semibold ${coreColor(overall).text}`}>
             ort. %{overall}
           </span>
         )}
@@ -36,7 +37,7 @@ const WidgetCpuCores = React.memo(function WidgetCpuCores() {
 
       <div className="flex-1 overflow-auto p-3">
         {cores.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-panel-muted text-xs">Loading…</div>
+          <Skeleton />
         ) : (
           <div className={`grid gap-2`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
             {cores.map((pct, i) => {
@@ -45,8 +46,8 @@ const WidgetCpuCores = React.memo(function WidgetCpuCores() {
                 <div key={i} className="flex flex-col gap-1">
                   {showLabel && (
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-panel-muted">C{i}</span>
-                      <span className={`text-[11px] font-mono tabular-nums ${c.text}`}>{pct.toFixed(0)}%</span>
+                      <span className="text-xs text-panel-muted">C{i}</span>
+                      <span className={`text-xs font-mono tabular-nums ${c.text}`}>{pct.toFixed(0)}%</span>
                     </div>
                   )}
                   <div className="h-1.5 bg-panel-hover rounded-full overflow-hidden">
@@ -56,7 +57,7 @@ const WidgetCpuCores = React.memo(function WidgetCpuCores() {
                     />
                   </div>
                   {!showLabel && (
-                    <span className={`text-[10px] font-mono text-center ${c.text}`}>{pct.toFixed(0)}</span>
+                    <span className={`text-xs font-mono text-center ${c.text}`}>{pct.toFixed(0)}</span>
                   )}
                 </div>
               );

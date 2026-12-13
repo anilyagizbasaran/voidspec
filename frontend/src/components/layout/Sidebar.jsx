@@ -95,7 +95,7 @@ export default function Sidebar() {
         {/* Logo — a rack-unit bracket, not a rounded app icon */}
         <div className={`flex items-center h-12 border-b border-panel-border shrink-0 gap-2.5 ${expanded ? 'px-3.5' : 'justify-center'}`}>
           <div className="w-7 h-7 shrink-0 rounded-md border border-panel-border-light bg-panel-surface-2 flex items-center justify-center">
-            <Cpu size={13} className="text-panel-accent" />
+            <Cpu size={14} className="text-panel-accent" />
           </div>
           {expanded && <span className="text-sm font-semibold text-panel-text truncate">ServerPanel</span>}
         </div>
@@ -159,7 +159,7 @@ export default function Sidebar() {
             role="dialog"
             aria-label="All panels"
             className="md:hidden fixed left-0 right-0 z-50 bottom-[calc(3.5rem+env(safe-area-inset-bottom))]
-              bg-panel-surface border-t border-panel-border rounded-t-lg p-3 animate-fade-up"
+              bg-panel-surface border-t border-panel-border rounded-t-lg p-3 "
           >
             <div className="flex items-center justify-between mb-2 px-1">
               <span className="text-xs font-semibold text-panel-muted uppercase tracking-wide">More panels</span>
@@ -206,7 +206,7 @@ export default function Sidebar() {
           >
             {activeTab === id && <span className="absolute top-0 inset-x-4 h-[2px] rounded-b bg-panel-accent" />}
             <Icon size={20} />
-            <span className="text-[11px] font-medium">{label}</span>
+            <span className="text-xs font-medium">{label}</span>
           </button>
         ))}
         <button
@@ -217,7 +217,7 @@ export default function Sidebar() {
         >
           {overflowActive && !moreOpen && <span className="absolute top-0 inset-x-4 h-[2px] rounded-b bg-panel-accent" />}
           {moreOpen ? <X size={20} /> : <Menu size={20} />}
-          <span className="text-[11px] font-medium truncate max-w-full px-1">
+          <span className="text-xs font-medium truncate max-w-full px-1">
             {overflowActive ? PANELS.find(p => p.id === activeTab)?.label : 'Menu'}
           </span>
         </button>

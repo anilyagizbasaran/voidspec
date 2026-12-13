@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { PageHeader } from '../ui/primitives.jsx';
+import { Button, Skeleton } from '../ui/primitives.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import client from '../../api/client.js';
@@ -32,20 +36,20 @@ export default function LogsPanel() {
     queryFn: () => client.get('/logs/units').then(r => r.data),
   });
 
-  const { data: journalData, isLoading: journalLoading, refetch: refetchJournal } = useQuery({
+  const { data: journalData, isLoading: journalLoading, refetch: refetchJournal, isError: journalError } = useQuery({
     queryKey: ['logs-journal', unit, priority, search],
     queryFn: () => client.get('/logs/journal', { params: { lines: 300, unit: unit || undefined, priority: priority || undefined, search: search || undefined } }).then(r => r.data),
     enabled: tab === 'journal',
     refetchInterval: 10000,
   });
 
-  const { data: filesData, isLoading: filesLoading } = useQuery({
+  const { data: filesData, isLoading: filesLoading, isError: filesError, refetch: refetchFiles } = useQuery({
     queryKey: ['log-files'],
     queryFn: () => client.get('/logs/files').then(r => r.data),
     enabled: tab === 'files',
   });
 
-  const { data: fileContent, isLoading: fileLoading } = useQuery({
+  const { data: fileContent, isLoading: fileLoading, isError: fileError, refetch: refetchFile } = useQuery({
     queryKey: ['log-file', selectedFile, fileSearch],
     queryFn: () => client.get(`/logs/file/${selectedFile}`, { params: { lines: 300, search: fileSearch || undefined } }).then(r => r.data),
     enabled: !!selectedFile,
@@ -57,23 +61,24 @@ export default function LogsPanel() {
 
   return (
     <div className="flex flex-col h-full">
+      <PageHeader title="Logs" className="px-4 py-3" />
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-2 border-b border-panel-border bg-panel-surface shrink-0">
-        <button
+        <Button variant="ghost"
           onClick={() => setTab('journal')}
           className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded ${tab === 'journal' ? 'bg-panel-accent/20 text-panel-accent' : 'text-panel-muted hover:text-panel-text'}`}
         >
-          <Activity size={12} /> Journal
-        </button>
-        <button
+          <Activity size={14} /> Journal
+        </Button>
+        <Button variant="ghost"
           onClick={() => setTab('files')}
           className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded ${tab === 'files' ? 'bg-panel-accent/20 text-panel-accent' : 'text-panel-muted hover:text-panel-text'}`}
         >
-          <FileText size={12} /> Log Files
-        </button>
+          <FileText size={14} /> Log Files
+        </Button>
         <div className="flex-1" />
         {tab === 'journal' && (
-          <button onClick={refetchJournal} className="p-1 text-panel-muted hover:text-panel-text"><RefreshCw size={13} /></button>
+          <IconButton aria-label="Refresh" variant="ghost" onClick={refetchJournal} className="p-1 text-panel-muted hover:text-panel-text"><RefreshCw size={14} /></IconButton>
         )}
       </div>
 
@@ -82,7 +87,7 @@ export default function LogsPanel() {
           {/* Filters */}
           <div className="flex items-center gap-2 px-4 py-2 border-b border-panel-border bg-panel-surface shrink-0 flex-wrap">
             <div className="flex items-center gap-1.5 bg-panel-bg border border-panel-border rounded px-2 py-1">
-              <Search size={11} className="text-panel-muted" />
+              <Search size={14} className="text-panel-muted" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -91,7 +96,7 @@ export default function LogsPanel() {
               />
             </div>
             <div className="flex items-center gap-1.5 bg-panel-bg border border-panel-border rounded px-2 py-1">
-              <Filter size={11} className="text-panel-muted" />
+              <Filter size={14} className="text-panel-muted" />
               <select
                 value={priority}
                 onChange={e => setPriority(e.target.value)}
@@ -114,8 +119,8 @@ export default function LogsPanel() {
           {/* Log entries */}
           <div className="flex-1 overflow-y-auto font-mono text-xs px-4 py-2 space-y-0.5">
             {journalLoading ? (
-              <div className="text-panel-muted py-4">Loading...</div>
-            ) : journalData?.entries?.map((e, i) => (
+              <Skeleton />
+            ) : journalError ? <EmptyState title="Could not load journal" description="Check your connection and try again." action="Refresh" onAction={() => refetchJournal()} /> : !journalData?.entries?.length ? <EmptyState title="No log entries" description="Clear the filters or refresh to check for new entries." action="Clear and refresh" onAction={() => { setSearch(''); setUnit(''); setPriority(''); refetchJournal(); }} /> : journalData?.entries?.map((e, i) => (
               <div key={i} className="flex flex-col sm:flex-row sm:gap-2 hover:bg-panel-hover px-1 py-1 sm:py-0.5 rounded">
                 <div className="flex gap-2 shrink-0 min-w-0">
                   <span className="text-panel-muted shrink-0 w-20">{formatTs(e.ts)}</span>
@@ -134,16 +139,16 @@ export default function LogsPanel() {
           {/* File list */}
           <div className="md:w-56 border-r border-panel-border overflow-y-auto shrink-0">
             {filesLoading ? (
-              <div className="p-4 text-panel-muted text-xs">Loading...</div>
-            ) : filesData?.files?.map(f => (
-              <button
+              <Skeleton />
+            ) : filesError ? <EmptyState title="Could not load log files" description="Check your connection and try again." action="Refresh" onAction={() => refetchFiles()} /> : !filesData?.files?.length ? <EmptyState title="No log files" description="Refresh to check for available log files." action="Refresh" onAction={() => refetchFiles()} /> : filesData?.files?.map(f => (
+              <Button variant="ghost"
                 key={f.name}
                 onClick={() => { setSelectedFile(f.name); setFileSearch(''); }}
                 className={`w-full text-left px-3 py-2 text-xs border-b border-panel-border/50 flex justify-between items-center ${selectedFile === f.name ? 'bg-panel-accent/10 text-panel-accent' : 'text-panel-text hover:bg-panel-hover'}`}
               >
                 <span className="truncate">{f.name}</span>
                 <span className="text-panel-muted ml-2 shrink-0">{formatBytes(f.size)}</span>
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -152,7 +157,7 @@ export default function LogsPanel() {
             {selectedFile ? (
               <>
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-panel-border bg-panel-surface shrink-0">
-                  <Search size={11} className="text-panel-muted" />
+                  <Search size={14} className="text-panel-muted" />
                   <input
                     value={fileSearch}
                     onChange={e => setFileSearch(e.target.value)}
@@ -162,7 +167,7 @@ export default function LogsPanel() {
                   <span className="text-panel-muted text-xs">{fileContent?.lines ?? 0} lines</span>
                 </div>
                 <pre className="flex-1 overflow-auto p-3 text-xs font-mono text-panel-text leading-5 whitespace-pre-wrap break-all">
-                  {fileLoading ? 'Loading...' : fileContent?.content}
+                  {fileLoading ? <Skeleton /> : fileError ? <EmptyState title="Could not read this log" description="Refresh or select another log file." action="Refresh" onAction={() => refetchFile()} /> : fileContent?.content}
                 </pre>
               </>
             ) : (

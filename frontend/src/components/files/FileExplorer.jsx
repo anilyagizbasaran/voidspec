@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { PageHeader } from '../ui/primitives.jsx';
+import { Button, Skeleton, Table } from '../ui/primitives.jsx';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import client from '../../api/client.js';
@@ -25,14 +29,14 @@ const CHART_COLORS = [
 const DISK_OV_KEY = 'sp-disk-smart-v1';
 
 const CAT_ICONS = {
-  system:   <Cpu size={12} />,
-  apps:     <Package size={12} />,
-  docker:   <Box size={12} />,
-  userdata: <Users size={12} />,
-  web:      <Globe size={12} />,
-  logs:     <ScrollText size={12} />,
-  config:   <Settings2 size={12} />,
-  temp:     <Clock size={12} />,
+  system:   <Cpu size={14} />,
+  apps:     <Package size={14} />,
+  docker:   <Box size={14} />,
+  userdata: <Users size={14} />,
+  web:      <Globe size={14} />,
+  logs:     <ScrollText size={14} />,
+  config:   <Settings2 size={14} />,
+  temp:     <Clock size={14} />,
 };
 
 function DiskOverview({ onNavigate }) {
@@ -67,14 +71,14 @@ function DiskOverview({ onNavigate }) {
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-panel-muted flex items-center gap-1.5">
-          <HardDrive size={11} /> Disk Usage
+          <HardDrive size={14} /> Disk Usage
         </span>
-        <button
+        <Button variant="ghost"
           onClick={() => setEditing(v => !v)}
           className={`text-xs px-1.5 py-0.5 rounded transition-colors ${editing ? 'text-panel-accent bg-panel-accent/10' : 'text-panel-muted hover:text-panel-text hover:bg-panel-hover'}`}
         >
           {editing ? 'Done' : 'Edit'}
-        </button>
+        </Button>
       </div>
 
       {/* Total disk bar */}
@@ -82,7 +86,7 @@ function DiskOverview({ onNavigate }) {
         <div className="mb-3">
           <div className="flex justify-between text-xs text-panel-muted mb-1">
             <span className="tabular-nums">{formatBytes(disk.used)} used</span>
-            <span className="tabular-nums opacity-60">{formatBytes(disk.avail)} free / {formatBytes(disk.total)}</span>
+            <span className="tabular-nums ">{formatBytes(disk.avail)} free / {formatBytes(disk.total)}</span>
           </div>
           <div className="h-2 bg-panel-surface rounded-full overflow-hidden">
             <div
@@ -102,16 +106,7 @@ function DiskOverview({ onNavigate }) {
       )}
 
       {isLoading ? (
-        <div className="space-y-1.5">
-          {[1,2,3,4,5].map((_, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <div className="w-4 h-3 bg-panel-surface rounded animate-pulse" />
-              <div className="w-28 h-2.5 bg-panel-surface rounded animate-pulse" />
-              <div className="flex-1 h-1.5 bg-panel-surface rounded-full animate-pulse" style={{ opacity: 0.9 - i * 0.12 }} />
-              <div className="w-16 h-2.5 bg-panel-surface rounded animate-pulse" />
-            </div>
-          ))}
-        </div>
+        <Skeleton />
       ) : editing ? (
         <div className="grid grid-cols-2 gap-0.5">
           {cats.map(cat => (
@@ -124,7 +119,7 @@ function DiskOverview({ onNavigate }) {
               />
               <span className="text-panel-muted shrink-0">{CAT_ICONS[cat.id]}</span>
               <span className="text-panel-text flex-1 truncate">{cat.label}</span>
-              <span className="text-panel-muted/50 tabular-nums">{formatBytes(cat.size)}</span>
+              <span className="text-panel-muted tabular-nums">{formatBytes(cat.size)}</span>
             </label>
           ))}
         </div>
@@ -140,7 +135,7 @@ function DiskOverview({ onNavigate }) {
                 onClick={() => onNavigate(cat.primaryPath)}
                 className="flex items-center gap-2 group cursor-pointer hover:bg-panel-hover/60 rounded px-1.5 py-[3px] -mx-1.5 transition-colors"
               >
-                <span className="text-panel-muted/70 shrink-0 w-3.5">{CAT_ICONS[cat.id]}</span>
+                <span className="text-panel-muted shrink-0 w-3.5">{CAT_ICONS[cat.id]}</span>
                 <span className="w-28 text-xs text-panel-muted group-hover:text-panel-text truncate shrink-0 transition-colors">
                   {cat.label}
                 </span>
@@ -153,7 +148,7 @@ function DiskOverview({ onNavigate }) {
                 <span className="text-xs text-panel-muted w-[96px] shrink-0 text-right tabular-nums">
                   {formatBytes(cat.size)}
                   {diskPct != null && diskPct >= 1 && (
-                    <span className="opacity-40 ml-1">{diskPct.toFixed(0)}%</span>
+                    <span className=" ml-1">{diskPct.toFixed(0)}%</span>
                   )}
                 </span>
               </div>
@@ -185,7 +180,7 @@ function ContextMenu({ x, y, menuItems, onClose }) {
         item === '---' ? (
           <div key={i} className="border-t border-panel-border/50 my-1" />
         ) : (
-          <button
+          <Button variant="ghost"
             key={i}
             onClick={() => { item.action(); onClose(); }}
             disabled={item.disabled}
@@ -193,8 +188,8 @@ function ContextMenu({ x, y, menuItems, onClose }) {
           >
             {item.icon && <span className="text-panel-muted w-3.5 flex-shrink-0">{item.icon}</span>}
             <span className="flex-1">{item.label}</span>
-            {item.shortcut && <span className="text-panel-muted/60 text-xs ml-2">{item.shortcut}</span>}
-          </button>
+            {item.shortcut && <span className="text-panel-muted text-xs ml-2">{item.shortcut}</span>}
+          </Button>
         )
       )}
     </div>
@@ -257,7 +252,7 @@ export default function FileExplorer() {
   const uploadRef = useRef(null);
   const qc = useQueryClient();
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, isError } = useQuery({
     queryKey: ['files', path],
     queryFn: () => client.get('/files', { params: { path } }).then(r => r.data),
   });
@@ -405,18 +400,18 @@ export default function FileExplorer() {
 
     if (single) {
       if (single.type === 'dir') {
-        items.push({ label: 'Open', icon: <Folder size={12} />, action: () => navigate(single.path) });
+        items.push({ label: 'Open', icon: <Folder size={14} />, action: () => navigate(single.path) });
       } else {
-        items.push({ label: 'View', icon: <Eye size={12} />, action: () => openFile(single.path) });
-        items.push({ label: 'Download', icon: <Download size={12} />, action: () => downloadFile(single.path) });
+        items.push({ label: 'View', icon: <Eye size={14} />, action: () => openFile(single.path) });
+        items.push({ label: 'Download', icon: <Download size={14} />, action: () => downloadFile(single.path) });
       }
-      items.push({ label: 'Download as tar.gz', icon: <Archive size={12} />, action: () => downloadTar(single.path) });
+      items.push({ label: 'Download as tar.gz', icon: <Archive size={14} />, action: () => downloadTar(single.path) });
       items.push('---');
     }
 
     if (selItems.length > 0) {
-      items.push({ label: isMulti ? `Copy (${selItems.length})` : 'Copy', icon: <Copy size={12} />, action: () => doCopy(selItems), shortcut: 'Ctrl+C' });
-      items.push({ label: isMulti ? `Cut (${selItems.length})` : 'Cut', icon: <Scissors size={12} />, action: () => doCut(selItems), shortcut: 'Ctrl+X' });
+      items.push({ label: isMulti ? `Copy (${selItems.length})` : 'Copy', icon: <Copy size={14} />, action: () => doCopy(selItems), shortcut: 'Ctrl+C' });
+      items.push({ label: isMulti ? `Cut (${selItems.length})` : 'Cut', icon: <Scissors size={14} />, action: () => doCut(selItems), shortcut: 'Ctrl+X' });
       items.push('---');
     }
 
@@ -424,7 +419,7 @@ export default function FileExplorer() {
     if (clipboard) {
       items.push({
         label: `Paste${clipboard.mode === 'cut' ? ' (move)' : ' (copy)'}`,
-        icon: <Clipboard size={12} />,
+        icon: <Clipboard size={14} />,
         action: () => doPaste(pasteTarget),
         shortcut: 'Ctrl+V',
       });
@@ -432,14 +427,14 @@ export default function FileExplorer() {
     }
 
     if (selItems.length === 0) {
-      items.push({ label: 'New Folder', icon: <FolderPlus size={12} />, action: () => setShowNewFolder(true) });
+      items.push({ label: 'New Folder', icon: <FolderPlus size={14} />, action: () => setShowNewFolder(true) });
     } else {
       if (single) {
-        items.push({ label: 'Rename', icon: <Pencil size={12} />, action: () => startRename(single), shortcut: 'F2' });
+        items.push({ label: 'Rename', icon: <Pencil size={14} />, action: () => startRename(single), shortcut: 'F2' });
       }
       items.push({
         label: isMulti ? `Delete (${selItems.length})` : 'Delete',
-        icon: <Trash2 size={12} />,
+        icon: <Trash2 size={14} />,
         action: () => requestDelete(selItems),
         shortcut: 'Del',
       });
@@ -688,6 +683,7 @@ export default function FileExplorer() {
         onContextMenu={(e) => handleContextMenu(e, null)}
         onClick={e => e.stopPropagation()}
       >
+        <PageHeader title="Files" className="px-4 py-3" />
         {/* OS file drag overlay */}
         {dragOver && (
           <div className="absolute inset-0 z-10 bg-panel-accent/10 border-2 border-dashed border-panel-accent flex items-center justify-center pointer-events-none rounded">
@@ -697,20 +693,20 @@ export default function FileExplorer() {
           </div>
         )}
 
-        {uploading && <div className="absolute top-0 left-0 right-0 h-0.5 bg-panel-accent animate-pulse z-20" />}
+        {uploading && <div className="absolute top-0 left-0 right-0 h-0.5 bg-panel-accent  z-20" />}
 
         {/* Toolbar */}
         <div className="flex items-center gap-1.5 p-2 border-b border-panel-border bg-panel-surface">
           {/* Back / Forward / Up */}
-          <button onClick={goBack} disabled={navIdx === 0} className="text-panel-muted hover:text-panel-text disabled:opacity-30 p-1 rounded hover:bg-panel-hover" title="Back (Backspace)">
-            <ArrowLeft size={13} />
-          </button>
-          <button onClick={goForward} disabled={navIdx >= navHistory.length - 1} className="text-panel-muted hover:text-panel-text disabled:opacity-30 p-1 rounded hover:bg-panel-hover" title="Forward">
-            <ArrowRight size={13} />
-          </button>
-          <button onClick={goUp} disabled={path === '/'} className="text-panel-muted hover:text-panel-text disabled:opacity-30 p-1 rounded hover:bg-panel-hover" title="Parent folder">
+          <IconButton aria-label="Back (Backspace)" variant="ghost" onClick={goBack} disabled={navIdx === 0} className="text-panel-muted hover:text-panel-text disabled:opacity-30 p-1 rounded hover:bg-panel-hover" title="Back (Backspace)">
+            <ArrowLeft size={14} />
+          </IconButton>
+          <IconButton aria-label="Forward" variant="ghost" onClick={goForward} disabled={navIdx >= navHistory.length - 1} className="text-panel-muted hover:text-panel-text disabled:opacity-30 p-1 rounded hover:bg-panel-hover" title="Forward">
+            <ArrowRight size={14} />
+          </IconButton>
+          <Button variant="ghost" onClick={goUp} disabled={path === '/'} className="text-panel-muted hover:text-panel-text disabled:opacity-30 p-1 rounded hover:bg-panel-hover" title="Parent folder">
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-          </button>
+          </Button>
 
           {/* Editable address bar */}
           <div className="flex-1 min-w-0">
@@ -732,38 +728,38 @@ export default function FileExplorer() {
                 onClick={() => { setEditingPath(true); setPathInput(path); }}
                 title="Click to edit"
               >
-                <button onClick={e => { e.stopPropagation(); navigate('/'); }} className="hover:text-panel-text shrink-0">/</button>
+                <Button variant="ghost" onClick={e => { e.stopPropagation(); navigate('/'); }} className="hover:text-panel-text shrink-0">/</Button>
                 {pathParts.map((part, i) => (
                   <React.Fragment key={i}>
-                    <ChevronRight size={9} className="shrink-0 opacity-50" />
-                    <button
+                    <ChevronRight size={14} className="shrink-0 opacity-50" />
+                    <Button variant="ghost"
                       onClick={e => { e.stopPropagation(); navigate('/' + pathParts.slice(0, i + 1).join('/')); }}
                       className="hover:text-panel-text truncate max-w-24"
-                    >{part}</button>
+                    >{part}</Button>
                   </React.Fragment>
                 ))}
               </div>
             )}
           </div>
 
-          <button onClick={() => { setDirSizes({}); refetch(); }} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="Refresh"><RefreshCw size={12} /></button>
-          <button onClick={() => setShowChart(v => !v)} className={`p-1 rounded hover:bg-panel-hover ${showChart ? 'text-panel-accent' : 'text-panel-muted hover:text-panel-text'}`} title="Size chart"><BarChart2 size={12} /></button>
-          <button onClick={() => setShowNewFolder(v => !v)} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="New folder"><FolderPlus size={13} /></button>
-          <button onClick={() => { setShowUrlFetch(v => !v); setFetchError(''); }} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="Download from URL"><Link size={12} /></button>
-          <button onClick={() => uploadRef.current?.click()} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="Upload files"><Upload size={12} /></button>
+          <IconButton aria-label="Refresh" variant="ghost" onClick={() => { setDirSizes({}); refetch(); }} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="Refresh"><RefreshCw size={14} /></IconButton>
+          <IconButton aria-label="Size chart" variant="ghost" onClick={() => setShowChart(v => !v)} className={`p-1 rounded hover:bg-panel-hover ${showChart ? 'text-panel-accent' : 'text-panel-muted hover:text-panel-text'}`} title="Size chart"><BarChart2 size={14} /></IconButton>
+          <IconButton aria-label="New folder" variant="ghost" onClick={() => setShowNewFolder(v => !v)} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="New folder"><FolderPlus size={14} /></IconButton>
+          <IconButton aria-label="Download from URL" variant="ghost" onClick={() => { setShowUrlFetch(v => !v); setFetchError(''); }} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="Download from URL"><Link size={14} /></IconButton>
+          <IconButton aria-label="Upload files" variant="ghost" onClick={() => uploadRef.current?.click()} className="text-panel-muted hover:text-panel-text p-1 rounded hover:bg-panel-hover" title="Upload files"><Upload size={14} /></IconButton>
           <input ref={uploadRef} type="file" multiple className="hidden" onChange={handleUpload} />
         </div>
 
         {pendingDelete && (
           <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-panel-red/40 bg-panel-red/10 text-xs">
-            <Trash2 size={12} className="text-panel-red shrink-0" />
+            <Trash2 size={14} className="text-panel-red shrink-0" />
             <span className="text-panel-text min-w-0 truncate">
               {pendingDelete.length === 1
                 ? <><span className="font-mono">{pendingDelete[0]}</span> will be permanently deleted (including subfolders).</>
                 : <>{pendingDelete.length} items will be permanently deleted (including subfolders).</>}
             </span>
-            <button onClick={confirmPendingDelete} className="ml-auto px-2 py-0.5 rounded bg-panel-red text-white hover:opacity-90">Delete</button>
-            <button onClick={() => setPendingDelete(null)} className="px-2 py-0.5 text-panel-muted hover:text-panel-text">Cancel</button>
+            <Button variant="ghost" onClick={confirmPendingDelete} className="ml-auto px-2 py-0.5 rounded bg-panel-red text-white hover:opacity-90">Delete</Button>
+            <Button variant="ghost" onClick={() => setPendingDelete(null)} className="px-2 py-0.5 text-panel-muted hover:text-panel-text">Cancel</Button>
           </div>
         )}
 
@@ -774,8 +770,8 @@ export default function FileExplorer() {
               placeholder="Folder name"
               className="flex-1 bg-panel-bg border border-panel-border rounded px-2 py-1 text-xs text-panel-text focus:outline-none focus:border-panel-accent"
             />
-            <button onClick={createFolder} className="text-xs text-panel-accent hover:underline">Create</button>
-            <button onClick={() => setShowNewFolder(false)} className="text-panel-muted hover:text-panel-text"><X size={12} /></button>
+            <Button variant="ghost" onClick={createFolder} className="text-xs text-panel-accent hover:underline">Create</Button>
+            <IconButton aria-label="Close" variant="ghost" onClick={() => setShowNewFolder(false)} className="text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
           </div>
         )}
 
@@ -791,10 +787,10 @@ export default function FileExplorer() {
                 placeholder="file name (optional)"
                 className="w-36 bg-panel-bg border border-panel-border rounded px-2 py-1 text-xs text-panel-text focus:outline-none focus:border-panel-accent"
               />
-              <button onClick={handleFetchUrl} disabled={fetchLoading || !fetchUrl.trim()} className="text-xs text-panel-accent hover:underline disabled:opacity-40">
+              <Button variant="ghost" onClick={handleFetchUrl} disabled={fetchLoading || !fetchUrl.trim()} className="text-xs text-panel-accent hover:underline disabled:opacity-40">
                 {fetchLoading ? 'Downloading...' : 'Download'}
-              </button>
-              <button onClick={() => { setShowUrlFetch(false); setFetchError(''); }} className="text-panel-muted hover:text-panel-text"><X size={12} /></button>
+              </Button>
+              <IconButton aria-label="Close" variant="ghost" onClick={() => { setShowUrlFetch(false); setFetchError(''); }} className="text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
             </div>
             {fetchError && <p className="text-xs text-panel-red">{fetchError}</p>}
           </div>
@@ -805,9 +801,13 @@ export default function FileExplorer() {
         {/* File table */}
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
-            <div className="p-4 text-panel-muted text-sm">Loading...</div>
+            <Skeleton />
+          ) : isError ? (
+            <EmptyState title="Could not load this folder" description="Check access to this path and try again." action="Refresh" onAction={() => refetch()} />
+          ) : !data?.items?.length ? (
+            <EmptyState title="This folder is empty" description="Upload files or use the toolbar to create a folder." action="Refresh" onAction={() => refetch()} />
           ) : (
-            <table className="w-full table-fixed text-xs">
+            <Table className="w-full table-fixed text-xs">
               <thead>
                 <tr className="text-panel-muted border-b border-panel-border">
                   <th className="w-8 px-2 py-2">
@@ -879,20 +879,20 @@ export default function FileExplorer() {
                               onKeyDown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRenaming(null); }}
                               className="flex-1 bg-panel-bg border border-panel-accent rounded px-1.5 py-0.5 text-xs text-panel-text focus:outline-none"
                             />
-                            <button onClick={commitRename} className="p-0.5 text-panel-accent"><Check size={11} /></button>
-                            <button onClick={() => setRenaming(null)} className="p-0.5 text-panel-muted"><X size={11} /></button>
+                            <Button variant="ghost" onClick={commitRename} className="p-0.5 text-panel-accent"><Check size={14} /></Button>
+                            <IconButton aria-label="Close" variant="ghost" onClick={() => setRenaming(null)} className="p-0.5 text-panel-muted"><X size={14} /></IconButton>
                           </div>
                         ) : (
-                          <button
+                          <Button variant="ghost"
                             onClick={(e) => { e.stopPropagation(); if (item.type === 'dir') navigate(item.path); else openFile(item.path); }}
                             className="flex items-center gap-2 text-left hover:text-panel-accent w-full min-w-0"
                           >
                             {item.type === 'dir'
-                              ? <Folder size={13} className="text-panel-yellow shrink-0" />
-                              : <File size={13} className="text-panel-muted shrink-0" />
+                              ? <Folder size={14} className="text-panel-yellow shrink-0" />
+                              : <File size={14} className="text-panel-muted shrink-0" />
                             }
                             <span className="truncate text-panel-text">{item.name}</span>
-                          </button>
+                          </Button>
                         )}
                       </td>
                       <td className="hidden sm:table-cell px-3 py-1.5 text-right text-panel-muted whitespace-nowrap">
@@ -900,28 +900,28 @@ export default function FileExplorer() {
                           ? formatBytes(item.size)
                           : dirSizes[item.path] != null
                             ? <span className="text-panel-text">{formatBytes(dirSizes[item.path])}</span>
-                            : <span className="text-panel-muted/40">{loadingDu[item.path] ? '...' : '—'}</span>
+                            : <span className="text-panel-muted">{loadingDu[item.path] ? '...' : '—'}</span>
                         }
                       </td>
                       <td className="hidden sm:table-cell px-3 py-1.5 text-right text-panel-muted whitespace-nowrap">
                         {item.modified ? format(new Date(item.modified), 'MMM d, HH:mm') : '—'}
                       </td>
                       <td className="px-1 sm:px-2 py-1.5">
-                        <button
+                        <IconButton variant="ghost"
                           onClick={(e) => handleContextMenu(e, item)}
                           aria-label={`Actions for ${item.name}`}
                           className="sm:hidden p-2 text-panel-muted active:text-panel-text rounded"
-                        ><MoreVertical size={16} /></button>
+                        ><MoreVertical size={16} /></IconButton>
                         <div className="hidden sm:flex items-center justify-end gap-1 sm:opacity-0 sm:group-hover:opacity-100">
                           {item.type === 'file' && (
-                            <button onClick={(e) => { e.stopPropagation(); openFile(item.path); }} className="p-1 text-panel-muted hover:text-panel-cyan rounded" title="View"><Eye size={12} /></button>
+                            <IconButton aria-label="View" variant="ghost" onClick={(e) => { e.stopPropagation(); openFile(item.path); }} className="p-1 text-panel-muted hover:text-panel-cyan rounded" title="View"><Eye size={14} /></IconButton>
                           )}
-                          <button onClick={(e) => { e.stopPropagation(); downloadTar(item.path); }} className="p-1 text-panel-muted hover:text-panel-green rounded" title="Download as tar.gz"><Archive size={12} /></button>
+                          <IconButton aria-label="Download as tar.gz" variant="ghost" onClick={(e) => { e.stopPropagation(); downloadTar(item.path); }} className="p-1 text-panel-muted hover:text-panel-green rounded" title="Download as tar.gz"><Archive size={14} /></IconButton>
                           {item.type === 'file' && (
-                            <button onClick={(e) => { e.stopPropagation(); downloadFile(item.path); }} className="p-1 text-panel-muted hover:text-panel-accent rounded" title="Download"><Download size={12} /></button>
+                            <IconButton aria-label="Download" variant="ghost" onClick={(e) => { e.stopPropagation(); downloadFile(item.path); }} className="p-1 text-panel-muted hover:text-panel-accent rounded" title="Download"><Download size={14} /></IconButton>
                           )}
-                          <button onClick={(e) => { e.stopPropagation(); startRename(item); }} className="p-1 text-panel-muted hover:text-panel-yellow rounded" title="Rename (F2)"><Pencil size={12} /></button>
-                          <button
+                          <IconButton aria-label="Rename (F2)" variant="ghost" onClick={(e) => { e.stopPropagation(); startRename(item); }} className="p-1 text-panel-muted hover:text-panel-yellow rounded" title="Rename (F2)"><Pencil size={14} /></IconButton>
+                          <IconButton aria-label="Delete (Del)" variant="ghost"
                             onClick={(e) => {
                               e.stopPropagation();
                               if (confirmDelete === item.path) deleteMutation.mutate(item.path);
@@ -929,14 +929,14 @@ export default function FileExplorer() {
                             }}
                             className={`p-1 rounded ${confirmDelete === item.path ? 'text-white bg-panel-red' : 'text-panel-muted hover:text-panel-red'}`}
                             title="Delete (Del)"
-                          ><Trash2 size={12} /></button>
+                          ><Trash2 size={14} /></IconButton>
                         </div>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </Table>
           )}
         </div>
 
@@ -945,24 +945,24 @@ export default function FileExplorer() {
           {selCount > 0 ? (
             <>
               <span className="text-panel-text font-medium">{selCount} selected</span>
-              <button onClick={() => doCopy(getSelectedItems())} className="flex items-center gap-1 hover:text-panel-text" title="Ctrl+C"><Copy size={11} /> Copy</button>
-              <button onClick={() => doCut(getSelectedItems())} className="flex items-center gap-1 hover:text-panel-text" title="Ctrl+X"><Scissors size={11} /> Cut</button>
+              <Button variant="ghost" onClick={() => doCopy(getSelectedItems())} className="flex items-center gap-1 hover:text-panel-text" title="Ctrl+C"><Copy size={14} /> Copy</Button>
+              <Button variant="ghost" onClick={() => doCut(getSelectedItems())} className="flex items-center gap-1 hover:text-panel-text" title="Ctrl+X"><Scissors size={14} /> Cut</Button>
               {clipboard && (
-                <button onClick={() => doPaste(path)} className="flex items-center gap-1 hover:text-panel-text" title="Ctrl+V"><Clipboard size={11} /> Paste</button>
+                <Button variant="ghost" onClick={() => doPaste(path)} className="flex items-center gap-1 hover:text-panel-text" title="Ctrl+V"><Clipboard size={14} /> Paste</Button>
               )}
-              <button onClick={() => requestDelete(getSelectedItems())} className="flex items-center gap-1 hover:text-panel-red ml-auto" title="Del"><Trash2 size={11} /> Delete</button>
+              <Button variant="ghost" onClick={() => requestDelete(getSelectedItems())} className="flex items-center gap-1 hover:text-panel-red ml-auto" title="Del"><Trash2 size={14} /> Delete</Button>
             </>
           ) : clipboard ? (
             <span className="flex items-center gap-1.5">
-              <Clipboard size={11} />
+              <Clipboard size={14} />
               <span>{clipboard.paths.length} item(s) {clipboard.mode === 'cut' ? 'cut' : 'copied'} —</span>
-              <button onClick={() => doPaste(path)} className="text-panel-accent hover:underline">paste here</button>
-              <button onClick={() => setClipboard(null)} className="hover:text-panel-text ml-1"><X size={10} /></button>
+              <Button variant="ghost" onClick={() => doPaste(path)} className="text-panel-accent hover:underline">paste here</Button>
+              <IconButton aria-label="Close" variant="ghost" onClick={() => setClipboard(null)} className="hover:text-panel-text ml-1"><X size={14} /></IconButton>
             </span>
           ) : (
             <>
               <span>{data?.items?.length ?? 0} items</span>
-              <span className="ml-auto">drag & drop, right-click or <button onClick={() => uploadRef.current?.click()} className="underline hover:text-panel-text">upload</button></span>
+              <span className="ml-auto">drag & drop, right-click or <Button variant="ghost" onClick={() => uploadRef.current?.click()} className="underline hover:text-panel-text">upload</Button></span>
             </>
           )}
         </div>
@@ -976,23 +976,23 @@ export default function FileExplorer() {
             {preview.editable && (editing ? (
               <>
                 {saveError && <span className="text-red-400 truncate max-w-[40%]" title={saveError}>{saveError}</span>}
-                <button
+                <Button variant="secondary"
                   onClick={saveFile}
                   disabled={saving}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded bg-panel-accent/20 text-panel-accent hover:bg-panel-accent/30 disabled:opacity-50"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded disabled:opacity-50"
                   title="Save (Ctrl+S)"
                 >
-                  <Save size={12} /> {saving ? 'Saving…' : 'Save'}
-                </button>
-                <button onClick={cancelEdit} className="hover:text-panel-text" title="Cancel">Cancel</button>
+                  <Save size={14} /> {saving ? 'Saving…' : 'Save'}
+                </Button>
+                <Button variant="ghost" onClick={cancelEdit} className="hover:text-panel-text" title="Cancel">Cancel</Button>
               </>
             ) : (
-              <button onClick={startEdit} className="flex items-center gap-1 hover:text-panel-accent" title="Edit">
-                <Pencil size={12} /> Edit
-              </button>
+              <Button variant="ghost" onClick={startEdit} className="flex items-center gap-1 hover:text-panel-accent" title="Edit">
+                <Pencil size={14} /> Edit
+              </Button>
             ))}
-            <button onClick={() => downloadFile(preview.path)} className="hover:text-panel-accent" title="Download"><Download size={13} /></button>
-            <button onClick={closePreview} className="hover:text-panel-text"><X size={14} /></button>
+            <IconButton aria-label="Download" variant="ghost" onClick={() => downloadFile(preview.path)} className="hover:text-panel-accent" title="Download"><Download size={14} /></IconButton>
+            <IconButton aria-label="Close" variant="ghost" onClick={closePreview} className="hover:text-panel-text"><X size={14} /></IconButton>
           </div>
           {editing ? (
             <textarea

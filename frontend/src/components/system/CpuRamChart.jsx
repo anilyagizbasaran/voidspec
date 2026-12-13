@@ -33,14 +33,14 @@ export default function CpuRamChart({ stats }) {
               <stop offset="95%" stopColor="#63bfd8" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 10 }} tickLine={false} axisLine={false} interval={9} />
-          <YAxis domain={[0, 100]} tick={{ fill: '#95a0aa', fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
+          <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} interval={9} />
+          <YAxis domain={[0, 100]} tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
           <Tooltip
-            contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 11 }}
+            contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 12 }}
             labelStyle={{ color: '#95a0aa' }}
             formatter={(val, name) => [`${val.toFixed(1)}%`, name.toUpperCase()]}
           />
-          <Legend wrapperStyle={{ fontSize: 11, color: '#95a0aa' }} />
+          <Legend wrapperStyle={{ fontSize: 12, color: '#95a0aa' }} />
           <Area type="monotone" dataKey="cpu" stroke="#3fcf6b" strokeWidth={1.5} fill="url(#cpu)" dot={false} name="CPU" />
           <Area type="monotone" dataKey="ram" stroke="#63bfd8" strokeWidth={1.5} fill="url(#ram)" dot={false} name="RAM" />
         </AreaChart>

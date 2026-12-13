@@ -1,3 +1,4 @@
+import { Skeleton } from '../../ui/primitives.jsx';
 import React, { useState, useMemo } from 'react';
 import { Activity } from 'lucide-react';
 import { useStore } from '../../../store/useStore.js';
@@ -27,11 +28,11 @@ const WidgetTopProcesses = React.memo(function WidgetTopProcesses() {
     <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-panel-border shrink-0">
         <div className="flex items-center gap-2">
-          <Activity size={13} className="text-panel-muted" />
+          <Activity size={14} className="text-panel-muted" />
           {!bp.compact && <span className="text-[13px] font-medium text-panel-muted">Top processes</span>}
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-md overflow-hidden border border-panel-border text-[11px]">
+          <div className="flex rounded-md overflow-hidden border border-panel-border text-xs">
             <button
               onClick={() => setSortBy('cpu')}
               className={`px-2 py-0.5 transition-colors ${sortBy === 'cpu' ? 'bg-panel-hover text-panel-text' : 'text-panel-muted hover:text-panel-text'}`}
@@ -42,7 +43,7 @@ const WidgetTopProcesses = React.memo(function WidgetTopProcesses() {
             >MEM</button>
           </div>
           {!bp.compact && (
-            <button onClick={() => openPanel('processes')} className="text-[11px] text-panel-muted/60 hover:text-panel-accent transition-colors">
+            <button onClick={() => openPanel('processes')} className="text-xs text-panel-muted hover:text-panel-accent transition-colors">
               View all
             </button>
           )}
@@ -54,7 +55,7 @@ const WidgetTopProcesses = React.memo(function WidgetTopProcesses() {
           const memColor = p.mem > 500000 ? 'text-panel-red' : p.mem > 200000 ? 'text-panel-yellow' : 'text-panel-muted';
           return (
             <div key={p.pid} className="flex items-center gap-2 px-3 py-2 hover:bg-panel-hover/50 transition-colors">
-              {!bp.compact && <span className="text-panel-muted/40 text-[11px] w-3 shrink-0">{i + 1}</span>}
+              {!bp.compact && <span className="text-panel-muted text-xs w-3 shrink-0">{i + 1}</span>}
               <span className="text-panel-text text-xs font-mono truncate flex-1">{p.name}</span>
               <div className="flex items-center gap-2 shrink-0">
                 <span className={`text-xs font-mono tabular-nums ${sortBy === 'cpu' ? cpuColor : 'text-panel-muted'}`}>
@@ -69,7 +70,7 @@ const WidgetTopProcesses = React.memo(function WidgetTopProcesses() {
             </div>
           );
         })}
-        {!procs && <div className="px-4 py-6 text-center text-panel-muted text-xs">Loading…</div>}
+        {!procs && <Skeleton />}
       </div>
     </div>
   );

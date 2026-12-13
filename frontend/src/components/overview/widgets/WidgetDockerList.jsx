@@ -47,16 +47,16 @@ const WidgetDockerList = React.memo(function WidgetDockerList() {
     <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-panel-border shrink-0">
         <div className="flex items-center gap-2">
-          <Container size={13} className="text-panel-muted" />
+          <Container size={14} className="text-panel-muted" />
           {!bp.compact && <span className="text-[13px] font-medium text-panel-muted">Docker containers</span>}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono">
+          <span className="text-xs font-mono">
             <span className="text-panel-green">{running}</span>
-            <span className="text-panel-muted/50">/{containers.length}</span>
+            <span className="text-panel-muted">/{containers.length}</span>
           </span>
           {!bp.compact && (
-            <button onClick={() => openPanel('docker')} className="text-[11px] text-panel-muted/60 hover:text-panel-accent transition-colors">
+            <button onClick={() => openPanel('docker')} className="text-xs text-panel-muted hover:text-panel-accent transition-colors">
               View all
             </button>
           )}
@@ -82,10 +82,10 @@ const WidgetDockerList = React.memo(function WidgetDockerList() {
                   {c.name?.replace(/^\//, '')}
                 </div>
                 {!bp.compact && (
-                  <div className="text-[11px] text-panel-muted truncate">
+                  <div className="text-xs text-panel-muted truncate">
                     {c.image?.replace(/^sha256:/, '').slice(0, 28)}
                     {isRunning && c.startedAt && (
-                      <span className="ml-1 text-panel-muted/40">{relativeTime(c.startedAt)}</span>
+                      <span className="ml-1 text-panel-muted">{relativeTime(c.startedAt)}</span>
                     )}
                   </div>
                 )}
@@ -95,18 +95,18 @@ const WidgetDockerList = React.memo(function WidgetDockerList() {
                 {isRunning ? (
                   <>
                     <button onClick={() => doAction(c.id, 'restart')} disabled={isPending} title="Restart"
-                      className="p-1.5 text-panel-muted/50 hover:text-panel-yellow disabled:opacity-40 transition-colors rounded hover:bg-panel-hover">
-                      <RotateCcw size={11} className={isPending && pending[c.id] === 'restart' ? 'animate-spin' : ''} />
+                      className="p-1.5 text-panel-muted hover:text-panel-yellow disabled:opacity-40 transition-colors rounded hover:bg-panel-hover">
+                      <RotateCcw size={14} className={isPending && pending[c.id] === 'restart' ? 'animate-spin' : ''} />
                     </button>
                     <button onClick={() => doAction(c.id, 'stop')} disabled={isPending} title="Stop"
-                      className="p-1.5 text-panel-muted/50 hover:text-panel-red disabled:opacity-40 transition-colors rounded hover:bg-panel-hover">
-                      <Square size={11} />
+                      className="p-1.5 text-panel-muted hover:text-panel-red disabled:opacity-40 transition-colors rounded hover:bg-panel-hover">
+                      <Square size={14} />
                     </button>
                   </>
                 ) : (
                   <button onClick={() => doAction(c.id, 'start')} disabled={isPending} title="Start"
-                    className="p-1.5 text-panel-muted/50 hover:text-panel-green disabled:opacity-40 transition-colors rounded hover:bg-panel-hover">
-                    <Play size={11} className={isPending ? 'animate-pulse' : ''} />
+                    className="p-1.5 text-panel-muted hover:text-panel-green disabled:opacity-40 transition-colors rounded hover:bg-panel-hover">
+                    <Play size={14} className={isPending ? '' : ''} />
                   </button>
                 )}
               </div>

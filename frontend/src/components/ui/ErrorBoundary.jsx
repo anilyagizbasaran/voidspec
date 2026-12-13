@@ -40,7 +40,7 @@ export default class ErrorBoundary extends React.Component {
             onClick={() => this.setState({ error: null })}
             className="self-start flex items-center gap-1.5 text-xs bg-panel-accent/15 text-panel-accent px-3 py-1.5 rounded hover:bg-panel-accent/25"
           >
-            <RotateCcw size={12} /> Try again
+            <RotateCcw size={14} /> Try again
           </button>
         </div>
       </div>

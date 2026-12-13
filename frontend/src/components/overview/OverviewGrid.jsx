@@ -1,3 +1,4 @@
+import { EmptyState, PageHeader } from '../ui/primitives.jsx';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import GridLayout, { WidthProvider } from 'react-grid-layout';
 import { LayoutGrid, RotateCcw, Check, X, GripHorizontal, Undo2 } from 'lucide-react';
@@ -42,6 +43,9 @@ function WidgetWrapper({ Widget, editMode, link }) {
     <div
       ref={outerRef}
       onClick={onClick}
+      tabIndex={clickable ? 0 : undefined}
+      aria-label={clickable ? `Open ${link}` : undefined}
+      onKeyDown={e => { if (clickable && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPanel(link); } }}
       className={`w-full h-full overflow-hidden ${editMode ? 'pt-6' : ''} ${clickable ? 'cursor-pointer' : ''}`}
     >
       <WidgetSizeCtx.Provider value={px}>
@@ -103,7 +107,7 @@ function UndoToast({ item, onUndo, onDismiss }) {
   }, [item, onDismiss]);
 
   return (
-    <div className="flex items-center gap-3 px-3 py-2 bg-panel-surface-2 border border-panel-border rounded-md text-xs shadow-lg animate-fade-up">
+    <div className="flex items-center gap-3 px-3 py-2 bg-panel-surface-2 border border-panel-border rounded-md text-xs shadow-lg ">
       <span className="text-panel-muted">
         <span className="text-panel-text">{WIDGET_REGISTRY[item.id]?.label}</span> hidden
       </span>
@@ -111,11 +115,11 @@ function UndoToast({ item, onUndo, onDismiss }) {
         onClick={onUndo}
         className="flex items-center gap-1 text-panel-accent hover:text-panel-accent/80 font-medium transition-colors"
       >
-        <Undo2 size={11} />
+        <Undo2 size={14} />
         Undo
       </button>
-      <button onClick={onDismiss} className="text-panel-muted/40 hover:text-panel-muted transition-colors ml-1">
-        <X size={10} />
+      <button onClick={onDismiss} className="text-panel-muted hover:text-panel-muted transition-colors ml-1">
+        <X size={14} />
       </button>
     </div>
   );
@@ -124,7 +128,7 @@ function UndoToast({ item, onUndo, onDismiss }) {
 /* ── Confirm Reset Dialog ── */
 function ResetConfirm({ onConfirm, onCancel }) {
   return (
-    <div className="flex items-center gap-3 px-3 py-2 bg-panel-red/10 border border-panel-red/25 rounded text-xs shadow-lg animate-fade-up">
+    <div className="flex items-center gap-3 px-3 py-2 bg-panel-red/10 border border-panel-red/25 rounded text-xs shadow-lg ">
       <span className="text-panel-muted">Reset layout?</span>
       <button onClick={onConfirm} className="text-panel-red hover:text-panel-red/80 font-medium transition-colors">Yes, reset</button>
       <button onClick={onCancel}  className="text-panel-muted hover:text-panel-text transition-colors">Cancel</button>
@@ -140,6 +144,8 @@ function MobileStack({ layout }) {
   const ordered = [...layout].sort((a, b) => a.y - b.y || a.x - b.x);
   return (
     <div className="h-full overflow-y-auto p-3 flex flex-col gap-2">
+      <PageHeader title="Overview" className="py-2" />
+      {!ordered.length && <EmptyState title="No widgets selected" description="Open Overview on desktop and use the widget gallery to add panels." />}
       {ordered.map(item => {
         const reg = WIDGET_REGISTRY[item.i];
         if (!reg) return null;
@@ -264,6 +270,7 @@ export default function OverviewGrid() {
 
   return (
     <div className="relative h-full flex flex-col overflow-hidden">
+      <PageHeader title="Overview" className="px-4 py-3" />
 
       {/* ── Scrollable grid area ── */}
       <div className={`flex-1 overflow-auto transition-all duration-300 ${editMode ? 'bg-panel-bg' : ''}`}>
@@ -304,16 +311,16 @@ export default function OverviewGrid() {
                 {/* drag handle — only in edit mode */}
                 {editMode && (
                   <div className="wdg-handle absolute inset-x-0 top-0 h-6 z-10 flex items-center px-2 gap-1.5 cursor-grab active:cursor-grabbing bg-panel-bg/85 backdrop-blur-sm border-b border-panel-accent/10 select-none rounded-t-xl">
-                    <GripHorizontal size={11} className="text-panel-muted/40 shrink-0" />
-                    <span className="text-[11px] text-panel-muted/60 truncate flex-1">{reg.label}</span>
+                    <GripHorizontal size={14} className="text-panel-muted shrink-0" />
+                    <span className="text-xs text-panel-muted truncate flex-1">{reg.label}</span>
                     <button
                       onMouseDown={e => e.stopPropagation()}
                       onPointerDown={e => e.stopPropagation()}
                       onClick={e => removeWidget(item.i, e)}
-                      className="p-0.5 text-panel-muted/40 hover:text-panel-red transition-colors rounded shrink-0"
+                      className="p-0.5 text-panel-muted hover:text-panel-red transition-colors rounded shrink-0"
                       title="Hide"
                     >
-                      <X size={10} />
+                      <X size={14} />
                     </button>
                   </div>
                 )}
@@ -325,11 +332,7 @@ export default function OverviewGrid() {
 
         {/* Empty state */}
         {visibleLayout.length === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-panel-muted pointer-events-none">
-            <LayoutGrid size={32} className="opacity-20" />
-            <p className="text-sm opacity-50">No widgets</p>
-            <p className="text-xs opacity-30">Add some from the gallery below</p>
-          </div>
+          <EmptyState title="No widgets selected" description="Choose the server metrics you want to see." action="Open widget gallery" onAction={() => setShowGallery(true)} />
         )}
       </div>
 
@@ -337,7 +340,7 @@ export default function OverviewGrid() {
       {editMode && (
         <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-panel-bg border-t border-panel-accent/20 z-10">
           {/* left: label */}
-          <span className="text-[11px] text-panel-accent/80 font-medium hidden sm:block">
+          <span className="text-xs text-panel-accent/80 font-medium hidden sm:block">
             Edit mode
           </span>
 
@@ -355,15 +358,15 @@ export default function OverviewGrid() {
             {/* Gallery button */}
             <button
               onClick={() => { setShowGallery(p => !p); setShowReset(false); }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] border rounded transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs border rounded transition-all ${
                 showGallery
                   ? 'bg-panel-accent/15 border-panel-accent/40 text-panel-accent'
                   : 'bg-panel-surface border-panel-border text-panel-muted hover:text-panel-text hover:border-panel-border/80'
               }`}
             >
-              <LayoutGrid size={11} />
+              <LayoutGrid size={14} />
               Widget Gallery
-              <span className="ml-0.5 text-[10px] bg-panel-accent/20 text-panel-accent rounded-full px-1 py-0.5 leading-none">
+              <span className="ml-0.5 text-xs bg-panel-accent/20 text-panel-accent rounded-full px-1 py-0.5 leading-none">
                 {state.visible.length}
               </span>
             </button>
@@ -372,9 +375,9 @@ export default function OverviewGrid() {
             {!showReset && (
               <button
                 onClick={() => { setShowReset(true); setShowGallery(false); }}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] bg-panel-surface border border-panel-border rounded-md text-panel-muted hover:text-panel-yellow hover:border-panel-yellow/30 transition-all"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs bg-panel-surface border border-panel-border rounded-md text-panel-muted hover:text-panel-yellow hover:border-panel-yellow/30 transition-all"
               >
-                <RotateCcw size={11} />
+                <RotateCcw size={14} />
                 Reset
               </button>
             )}
@@ -382,9 +385,9 @@ export default function OverviewGrid() {
             {/* Done */}
             <button
               onClick={exitEdit}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] bg-panel-green/12 border border-panel-green/30 rounded text-panel-green hover:bg-panel-green/20 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-panel-green/12 border border-panel-green/30 rounded text-panel-green hover:bg-panel-green/20 transition-all"
             >
-              <Check size={11} />
+              <Check size={14} />
               Done
             </button>
           </div>
@@ -396,7 +399,7 @@ export default function OverviewGrid() {
         <button
           onClick={() => setEditMode(true)}
           title="Edit layout"
-          className="absolute bottom-3 right-3 z-10 p-2 text-panel-muted/30 hover:text-panel-muted hover:bg-panel-hover rounded transition-all"
+          className="absolute bottom-3 right-3 z-10 p-2 text-panel-muted hover:text-panel-muted hover:bg-panel-hover rounded transition-all"
         >
           <LayoutGrid size={14} />
         </button>

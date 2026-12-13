@@ -89,14 +89,14 @@ function ThresholdSettings({ thresholds, onChange, onClose }) {
         <div key={key} className="flex items-center gap-2 mb-2">
           <span className="text-xs text-panel-muted w-10 shrink-0">{label}</span>
           <div className="flex items-center gap-1 flex-1">
-            <span className="text-[11px] text-panel-yellow/70">⚠</span>
+            <span className="text-xs text-panel-yellow/70">⚠</span>
             <input type="number" min={0} max={100} value={local[key].warn}
               onChange={e => set(key, 'warn', e.target.value)}
               className="w-14 bg-panel-bg border border-panel-border rounded px-1.5 py-0.5 text-xs font-mono text-panel-text text-center focus:outline-none focus:border-panel-yellow/50"
             />
           </div>
           <div className="flex items-center gap-1 flex-1">
-            <span className="text-[11px] text-panel-red/70">✕</span>
+            <span className="text-xs text-panel-red/70">✕</span>
             <input type="number" min={0} max={100} value={local[key].crit}
               onChange={e => set(key, 'crit', e.target.value)}
               className="w-14 bg-panel-bg border border-panel-border rounded px-1.5 py-0.5 text-xs font-mono text-panel-text text-center focus:outline-none focus:border-panel-red/50"
@@ -105,8 +105,8 @@ function ThresholdSettings({ thresholds, onChange, onClose }) {
         </div>
       ))}
       <button onClick={onClose}
-        className="mt-1 w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] text-panel-green bg-panel-green/10 rounded hover:bg-panel-green/20 transition-colors">
-        <Check size={11} /> Done
+        className="mt-1 w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-panel-green bg-panel-green/10 rounded hover:bg-panel-green/20 transition-colors">
+        <Check size={14} /> Done
       </button>
     </div>
   );
@@ -158,12 +158,12 @@ export default function AlertBell() {
       <button
         onClick={() => { setOpen(p => !p); setShowSettings(false); }}
         className={`relative flex items-center justify-center w-7 h-7 rounded-md transition-all
-          ${open ? 'bg-panel-hover text-panel-text' : 'text-panel-muted/50 hover:text-panel-muted hover:bg-panel-hover'}`}
+          ${open ? 'bg-panel-hover text-panel-text' : 'text-panel-muted hover:text-panel-muted hover:bg-panel-hover'}`}
         title="Alerts"
       >
         <BellIcon size={14} className={total > 0 ? (critCount > 0 ? 'text-panel-red' : 'text-panel-yellow') : ''} />
         {total > 0 && (
-          <span className={`absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full text-[10px] font-bold text-white flex items-center justify-center ${badgeColor}`}>
+          <span className={`absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full text-xs font-bold text-white flex items-center justify-center ${badgeColor}`}>
             {total}
           </span>
         )}
@@ -179,13 +179,13 @@ export default function AlertBell() {
             <div className="flex items-center gap-1">
               {total > 0 && (
                 <button onClick={dismissAll}
-                  className="text-[11px] text-panel-muted/60 hover:text-panel-accent px-1.5 py-0.5 rounded transition-colors">
+                  className="text-xs text-panel-muted hover:text-panel-accent px-1.5 py-0.5 rounded transition-colors">
                   dismiss all
                 </button>
               )}
               <button onClick={() => setShowSettings(p => !p)}
-                className={`p-1 rounded transition-colors ${showSettings ? 'text-panel-accent' : 'text-panel-muted/50 hover:text-panel-muted'}`}>
-                <Settings size={12} />
+                className={`p-1 rounded transition-colors ${showSettings ? 'text-panel-accent' : 'text-panel-muted hover:text-panel-muted'}`}>
+                <Settings size={14} />
               </button>
             </div>
           </div>
@@ -210,11 +210,11 @@ export default function AlertBell() {
                       }
                       <div className="flex-1 min-w-0">
                         <div className="text-xs text-panel-text">{a.msg}</div>
-                        {a.detail && <div className="text-[11px] text-panel-muted mt-0.5">{a.detail}</div>}
+                        {a.detail && <div className="text-xs text-panel-muted mt-0.5">{a.detail}</div>}
                       </div>
                       <button onClick={() => dismiss(a.id)}
-                        className="shrink-0 text-panel-muted/40 hover:text-panel-muted transition-colors mt-0.5">
-                        <X size={11} />
+                        className="shrink-0 text-panel-muted hover:text-panel-muted transition-colors mt-0.5">
+                        <X size={14} />
                       </button>
                     </div>
                   ))}

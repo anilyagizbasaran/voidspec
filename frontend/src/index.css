@@ -163,3 +163,44 @@ body {
 .react-resizable-handle-e:hover {
   background: rgba(216, 207, 189, 0.12);
 }
+
+/* Shared rack controls: restrained surfaces, legible data, consistent targets. */
+@layer components {
+  .ui-button { @apply inline-flex items-center justify-center gap-2 rounded border border-transparent font-medium text-sm shrink-0; min-height: 36px; }
+  .ui-button--md { @apply px-3 py-2; }
+  .ui-button--sm { @apply px-2.5 py-1; }
+  .ui-button--primary { @apply bg-panel-accent text-panel-bg hover:bg-panel-accent/90; }
+  .ui-button--secondary { @apply bg-panel-surface border-panel-border-light text-panel-text hover:bg-panel-hover; }
+  .ui-button--ghost { @apply text-panel-muted hover:text-panel-text hover:bg-panel-hover; }
+  .ui-button--danger { @apply bg-panel-red/10 border-panel-red/40 text-panel-red hover:bg-panel-red/20; }
+  .ui-button:disabled { @apply opacity-50 cursor-not-allowed; }
+  /* Satır içi gezinme düğmeleri (dosya adı, log dosyası …) ortalanmasın. */
+  .ui-button.text-left { @apply justify-start; }
+  .ui-icon-button { width: 36px; height: 36px; padding: 0; }
+  .ui-page-header { @apply flex flex-wrap items-center justify-between gap-3 min-w-0 shrink-0; }
+  .ui-page-title { @apply flex flex-wrap items-center gap-2 text-xl font-semibold text-panel-text leading-tight; }
+  .ui-toolbar { @apply flex flex-wrap items-center gap-2 min-w-0; }
+  .ui-dialog-backdrop { @apply fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-6; }
+  .ui-dialog { @apply w-full max-w-3xl min-w-0 overflow-y-auto rounded-md; max-height: calc(100dvh - 3rem); }
+  .ui-dialog > div { margin-inline: auto; max-width: 100%; }
+  .ui-empty-state { @apply flex flex-col items-center justify-center gap-3 p-6 text-center; }
+  .ui-skeleton { @apply flex flex-col gap-4 p-4 w-full; }
+  .ui-status { @apply inline-flex items-center gap-2 text-xs text-panel-muted; }
+  .ui-status--success { @apply text-panel-green; }
+  .ui-status--warning { @apply text-panel-yellow; }
+  .ui-status--danger { @apply text-panel-red; }
+  .ui-table { @apply w-full text-xs; border-collapse: separate; border-spacing: 0; }
+  .ui-table thead { @apply sticky top-0 z-10 bg-panel-surface text-panel-muted; }
+  .ui-table th { @apply bg-panel-surface font-medium; height: 40px; }
+  .ui-table td { height: 44px; }
+  .ui-table--compact td, .ui-table--compact th { height: 32px; }
+  .ui-table .text-right { font-variant-numeric: tabular-nums; }
+}
+button, input, select, textarea { font-size: max(12px, 1em); }
+button svg { flex-shrink: 0; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+:focus-visible { outline: 2px solid #d8cfbd !important; outline-offset: 2px; }
+@media (max-width: 767px) {
+  button:not(.react-resizable-handle) { min-height: 36px; min-width: 36px; }
+  input:not([type=checkbox]):not([type=radio]), select { min-height: 36px; }
+}

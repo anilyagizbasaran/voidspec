@@ -13,7 +13,7 @@ function StatCard({ icon: Icon, label, value, sub, percent, color = 'text-panel-
   return (
     <div className="bg-panel-surface border border-panel-border rounded-md p-3 sm:p-4">
       <div className="flex items-center gap-2 mb-2 sm:mb-3">
-        <Icon size={13} className="text-panel-muted shrink-0" />
+        <Icon size={14} className="text-panel-muted shrink-0" />
         <span className="text-panel-muted text-[13px] font-medium truncate">{label}</span>
       </div>
       <div className={`text-xl sm:text-2xl font-semibold mb-1 ${color}`}>{value}</div>
@@ -37,7 +37,7 @@ export default function StatsGrid({ stats }) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="bg-panel-surface border border-panel-border rounded-md p-4 animate-pulse h-24" />
+          <div key={i} className="bg-panel-surface border border-panel-border rounded-md p-4  h-24" />
         ))}
       </div>
     );

@@ -117,7 +117,7 @@ function MetricConfig({ config, onConfigChange, onClose }) {
     <div className="absolute top-full right-0 mt-2 w-52 bg-panel-surface border border-panel-border rounded-md shadow-xl z-[200] overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-panel-border">
         <span className="text-[13px] font-medium text-panel-muted">Metrics</span>
-        <span className="text-[11px] text-panel-muted/40">Drag to reorder</span>
+        <span className="text-xs text-panel-muted">Drag to reorder</span>
       </div>
 
       <div className="p-2 flex flex-col gap-0.5">
@@ -135,9 +135,9 @@ function MetricConfig({ config, onConfigChange, onClose }) {
               className={`flex items-center gap-2 px-2 py-2 rounded cursor-grab active:cursor-grabbing transition-colors select-none
                 ${isDragging ? 'opacity-40 bg-panel-hover' : 'hover:bg-panel-hover'}`}
             >
-              <GripVertical size={13} className="text-panel-muted/30 shrink-0" />
+              <GripVertical size={14} className="text-panel-muted shrink-0" />
 
-              <span className={`flex-1 text-xs font-medium ${active ? 'text-panel-text' : 'text-panel-muted/50'}`}>
+              <span className={`flex-1 text-xs font-medium ${active ? 'text-panel-text' : 'text-panel-muted'}`}>
                 {m.label}
               </span>
 
@@ -217,7 +217,7 @@ export default function TopBar() {
       <div className="flex items-center gap-2 min-w-0">
         <span className="led led-ok shrink-0" />
         <div className="flex items-center gap-1.5 text-xs min-w-0">
-          <Server size={11} className="text-panel-muted shrink-0" />
+          <Server size={14} className="text-panel-muted shrink-0" />
           <span className="text-panel-text font-semibold truncate">{stats?.hostname || '—'}</span>
         </div>
       </div>
@@ -264,9 +264,9 @@ export default function TopBar() {
             className={`flex items-center justify-center w-7 h-7 rounded transition-all
               ${showConfig
                 ? 'bg-panel-accent/15 text-panel-accent'
-                : 'text-panel-muted/50 hover:text-panel-muted hover:bg-panel-hover'}`}
+                : 'text-panel-muted hover:text-panel-muted hover:bg-panel-hover'}`}
           >
-            <Settings size={13} className={showConfig ? 'animate-[spin_0.2s_ease-out]' : ''} />
+            <Settings size={14} className={showConfig ? 'animate-[spin_0.2s_ease-out]' : ''} />
           </button>
 
           {showConfig && (
@@ -283,7 +283,7 @@ export default function TopBar() {
         {/* User */}
         <div className="hidden sm:flex items-center gap-1.5">
           <div className="w-6 h-6 rounded-md bg-panel-accent/15 flex items-center justify-center">
-            <span className="text-panel-accent text-[11px] font-bold">
+            <span className="text-panel-accent text-xs font-bold">
               {(user?.username?.[0] ?? 'a').toUpperCase()}
             </span>
           </div>
@@ -297,7 +297,7 @@ export default function TopBar() {
           className="flex items-center gap-1.5 text-panel-muted hover:text-panel-red text-xs transition-colors px-2 py-1 rounded hover:bg-panel-red/10"
           title="Log out"
         >
-          <LogOut size={13} />
+          <LogOut size={14} />
           <span className="hidden sm:inline">Log out</span>
         </button>
       </div>

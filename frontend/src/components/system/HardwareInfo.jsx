@@ -28,7 +28,7 @@ export default function HardwareInfo({ hardware, stats }) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {[1, 2].map(i => (
-          <div key={i} className="bg-panel-surface border border-panel-border rounded-md p-4 animate-pulse h-40" />
+          <div key={i} className="bg-panel-surface border border-panel-border rounded-md p-4  h-40" />
         ))}
       </div>
     );
@@ -43,13 +43,13 @@ export default function HardwareInfo({ hardware, stats }) {
       {/* CPU Detail */}
       <div className="bg-panel-surface border border-panel-border rounded-md p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Cpu size={13} className="text-panel-muted" />
+          <Cpu size={14} className="text-panel-muted" />
           <span className="text-panel-muted text-sm font-medium">Processor</span>
           {cpu?.temperature != null && (
             <span className={`ml-auto flex items-center gap-1 text-xs font-mono ${
               cpu.temperature > 80 ? 'text-panel-red' : cpu.temperature > 60 ? 'text-panel-yellow' : 'text-panel-green'
             }`}>
-              <Thermometer size={11} />
+              <Thermometer size={14} />
               {cpu.temperature.toFixed(0)}°C
             </span>
           )}
@@ -65,7 +65,7 @@ export default function HardwareInfo({ hardware, stats }) {
       {/* OS / System */}
       <div className="bg-panel-surface border border-panel-border rounded-md p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Server size={13} className="text-panel-muted" />
+          <Server size={14} className="text-panel-muted" />
           <span className="text-panel-muted text-sm font-medium">System</span>
         </div>
         <InfoRow label="Hostname" value={osInfo?.hostname || '—'} />

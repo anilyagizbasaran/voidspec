@@ -33,7 +33,7 @@ const WidgetCpuRamChart = React.memo(function WidgetCpuRamChart() {
           {bp.compact ? 'CPU & RAM' : 'CPU & RAM history'}
         </span>
         {latest && (
-          <div className="flex items-center gap-3 text-[11px] font-mono tabular-nums">
+          <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
             <span className="text-panel-green">CPU {latest.cpu}%</span>
             {!bp.compact && <span className="text-panel-cyan">RAM {latest.ram}%</span>}
           </div>
@@ -53,11 +53,11 @@ const WidgetCpuRamChart = React.memo(function WidgetCpuRamChart() {
               </linearGradient>
             </defs>
             {!bp.compact && (
-              <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 9 }} tickLine={false} axisLine={false} interval={14} />
+              <XAxis dataKey="t" tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} interval={14} />
             )}
-            <YAxis domain={[0, 100]} tick={{ fill: '#95a0aa', fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
+            <YAxis domain={[0, 100]} tick={{ fill: '#95a0aa', fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
             <Tooltip
-              contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 11, padding: '4px 8px' }}
+              contentStyle={{ background: '#222a32', border: '1px solid #36414c', borderRadius: 6, fontSize: 12, padding: '4px 8px' }}
               labelStyle={{ color: '#95a0aa', marginBottom: 2 }}
               formatter={(val, name) => [`${val}%`, name === 'cpu' ? 'CPU' : 'RAM']}
             />

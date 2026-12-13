@@ -26,10 +26,10 @@ const WidgetDiskList = React.memo(function WidgetDiskList() {
     <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-panel-border shrink-0">
         <div className="flex items-center gap-2">
-          <HardDrive size={13} className="text-panel-muted" />
+          <HardDrive size={14} className="text-panel-muted" />
           {!bp.compact && <span className="text-[13px] font-medium text-panel-muted">Disk Usage</span>}
         </div>
-        <button onClick={() => openPanel('files')} className="text-[11px] text-panel-muted/60 hover:text-panel-accent transition-colors">
+        <button onClick={() => openPanel('files')} className="text-xs text-panel-muted hover:text-panel-accent transition-colors">
           Open Files
         </button>
       </div>
@@ -52,8 +52,8 @@ const WidgetDiskList = React.memo(function WidgetDiskList() {
               <DiskBar pct={pct} />
               {!bp.compact && (
                 <div className="flex justify-between mt-1">
-                  <span className="text-[11px] text-panel-muted">{fmtBytes(d.used)} used</span>
-                  <span className="text-[11px] text-panel-muted">{fmtBytes(d.size)} toplam</span>
+                  <span className="text-xs text-panel-muted">{fmtBytes(d.used)} used</span>
+                  <span className="text-xs text-panel-muted">{fmtBytes(d.size)} toplam</span>
                 </div>
               )}
             </div>

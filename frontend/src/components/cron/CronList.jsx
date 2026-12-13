@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { SkeletonRows } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { Button, Dialog, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState, useMemo } from 'react';
 import { Clock, Plus, Pencil, Trash2, RefreshCw, X, Check, FolderOpen, ToggleLeft, ToggleRight, AlertTriangle } from 'lucide-react';
 import { useCron, useAddCron, useUpdateCron, useDeleteCron } from '../../hooks/useCron.js';
@@ -111,12 +115,12 @@ function JobModal({ initial, onSave, onClose, loading }) {
   const valid = schedule.trim() && command.trim();
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Job" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-lg flex flex-col gap-4 p-5">
         <div className="flex items-center gap-2">
           <Clock size={14} className="text-panel-muted" />
           <h3 className="text-panel-text text-sm font-medium">{isEdit ? 'Edit Job' : 'New Cron Job'}</h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
 
         {/* Presets */}
@@ -124,7 +128,7 @@ function JobModal({ initial, onSave, onClose, loading }) {
           <p className="text-panel-muted text-xs mb-2">Quick presets</p>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map(p => (
-              <button
+              <Button variant="ghost"
                 key={p.value}
                 onClick={() => setSchedule(p.value)}
                 className={`px-2 py-1 text-xs rounded border font-mono transition-colors ${
@@ -134,7 +138,7 @@ function JobModal({ initial, onSave, onClose, loading }) {
                 }`}
               >
                 {p.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -142,7 +146,7 @@ function JobModal({ initial, onSave, onClose, loading }) {
         {/* Schedule input */}
         <div>
           <label className="text-panel-muted text-xs block mb-1.5">
-            Schedule <span className="text-panel-muted/60">(cron expression or @special)</span>
+            Schedule <span className="text-panel-muted">(cron expression or @special)</span>
           </label>
           <input
             type="text"
@@ -156,7 +160,7 @@ function JobModal({ initial, onSave, onClose, loading }) {
               {preview || 'Invalid expression'}
             </p>
           )}
-          <p className="mt-1 text-panel-muted/60 text-xs font-mono">min  hour  dom  mon  dow</p>
+          <p className="mt-1 text-panel-muted text-xs font-mono">min  hour  dom  mon  dow</p>
         </div>
 
         {/* Command input */}
@@ -172,27 +176,27 @@ function JobModal({ initial, onSave, onClose, loading }) {
         </div>
 
         <div className="flex gap-2 justify-end pt-1">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="secondary"
             disabled={!valid || loading}
             onClick={() => onSave({ schedule: schedule.trim(), command: command.trim() })}
-            className="px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 disabled:opacity-40 flex items-center gap-1.5"
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5"
           >
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />}
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Check size={14} />}
             {isEdit ? 'Save' : 'Add Job'}
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
 // ── Delete confirm ────────────────────────────────────────────────────────────
 function DeleteConfirm({ job, onConfirm, onClose, loading }) {
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Delete Confirm" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <AlertTriangle size={14} className="text-panel-yellow" />
@@ -203,18 +207,18 @@ function DeleteConfirm({ job, onConfirm, onClose, loading }) {
           <p>{job.command}</p>
         </div>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="danger"
             disabled={loading}
             onClick={onConfirm}
-            className="px-3 py-1.5 text-xs bg-panel-red/20 text-panel-red rounded hover:bg-panel-red/30 disabled:opacity-40 flex items-center gap-1.5"
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5"
           >
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
             Delete
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -232,7 +236,7 @@ export default function CronList() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
 
-  const { data, isLoading, refetch, isFetching } = useCron();
+  const { data, isLoading, refetch, isFetching, isError } = useCron();
   const addMutation   = useAddCron();
   const updateMutation = useUpdateCron();
   const deleteMutation = useDeleteCron();
@@ -300,31 +304,32 @@ export default function CronList() {
 
   return (
     <div className="p-4 h-full flex flex-col gap-4 overflow-auto">
+      {isError && <EmptyState title="Could not load this panel" description="Check your connection and try again." action="Refresh" onAction={() => refetch()} />}
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <Clock size={15} className="text-panel-muted" />
           Cron Jobs
-        </h2>
-        <button
+        </>} actions={<>
+
+        <Button variant="secondary"
           onClick={() => setAddOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded transition-colors"
         >
-          <Plus size={12} /> New Job
-        </button>
-        <button
+          <Plus size={14} /> New Job
+        </Button>
+        <IconButton aria-label="Refresh" variant="ghost"
           onClick={() => refetch()}
           disabled={isFetching}
           className="ml-auto p-1.5 text-panel-muted hover:text-panel-text disabled:opacity-40"
         >
-          <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-        </button>
-      </div>
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+        </IconButton>
+      </>} />
 
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-panel-border pb-2">
         {FILTER_TABS.map(tab => (
-          <button
+          <Button variant="ghost"
             key={tab.id}
             onClick={() => setFilterTab(tab.id)}
             className={`px-3 py-1 text-xs rounded transition-colors ${
@@ -333,14 +338,14 @@ export default function CronList() {
                 : 'text-panel-muted hover:text-panel-text hover:bg-panel-hover'
             }`}
           >
-            {tab.label} <span className="ml-1 opacity-60">{counts[tab.id]}</span>
-          </button>
+            {tab.label} <span className="ml-1 ">{counts[tab.id]}</span>
+          </Button>
         ))}
       </div>
 
       {/* Job table */}
       <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto">
-        <table className="w-full text-xs">
+        <Table className="w-full text-xs">
           <thead className="text-panel-muted border-b border-panel-border bg-panel-surface">
             <tr>
               <th className="text-left pl-4 py-2 font-normal w-6"></th>
@@ -353,24 +358,18 @@ export default function CronList() {
           </thead>
           <tbody>
             {isLoading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <tr key={i} className="border-b border-panel-border/30">
-                  <td colSpan={6} className="py-2 pl-4"><div className="h-4 bg-panel-hover rounded animate-pulse" /></td>
-                </tr>
-              ))
-            ) : filtered.length === 0 ? (
+              <SkeletonRows columns={6} />
+            ) : isError ? null : filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-12 text-center text-panel-muted">
-                  {filterTab === 'root' ? (
-                    <span>No user cron jobs — <button onClick={() => setAddOpen(true)} className="text-panel-accent underline">add one</button></span>
-                  ) : 'No jobs in this category'}
+                  <EmptyState title="No jobs in this category" description="Add a cron job to schedule a command." action="Add job" onAction={() => setAddOpen(true)} />
                 </td>
               </tr>
             ) : (
               filtered.map(job => {
                 const src = sourceLabel(job.source);
                 return (
-                  <tr key={job.id} className={`border-b border-panel-border/30 last:border-0 hover:bg-panel-hover/20 ${!job.enabled ? 'opacity-50' : ''}`}>
+                  <tr key={job.id} className={`border-b border-panel-border/30 last:border-0 hover:bg-panel-hover/20 ${!job.enabled ? 'bg-panel-bg' : ''}`}>
                     {/* Enabled dot */}
                     <td className="pl-4 py-2">
                       <div className={`w-1.5 h-1.5 rounded-full ${job.enabled ? 'bg-panel-green' : 'bg-panel-muted'}`} />
@@ -400,7 +399,7 @@ export default function CronList() {
                       <div className="flex items-center justify-end gap-1">
                         {job.editable ? (
                           <>
-                            <button
+                            <Button variant="ghost"
                               onClick={() => handleToggle(job)}
                               title={job.enabled ? 'Disable' : 'Enable'}
                               className="p-1.5 text-panel-muted hover:text-panel-text rounded transition-colors"
@@ -409,24 +408,24 @@ export default function CronList() {
                                 ? <ToggleRight size={14} className="text-panel-green" />
                                 : <ToggleLeft size={14} />
                               }
-                            </button>
-                            <button
+                            </Button>
+                            <IconButton aria-label="Edit" variant="ghost"
                               onClick={() => setEditTarget(job)}
                               title="Edit"
                               className="p-1.5 text-panel-muted hover:text-panel-accent rounded transition-colors"
                             >
-                              <Pencil size={12} />
-                            </button>
-                            <button
+                              <Pencil size={14} />
+                            </IconButton>
+                            <IconButton aria-label="Delete" variant="ghost"
                               onClick={() => setDeleteTarget(job)}
                               title="Delete"
                               className="p-1.5 text-panel-muted hover:text-panel-red rounded transition-colors"
                             >
-                              <Trash2 size={12} />
-                            </button>
+                              <Trash2 size={14} />
+                            </IconButton>
                           </>
                         ) : (
-                          <span className="text-panel-muted/40 text-xs">read-only</span>
+                          <span className="text-panel-muted text-xs">read-only</span>
                         )}
                       </div>
                     </td>
@@ -435,14 +434,14 @@ export default function CronList() {
               })
             )}
           </tbody>
-        </table>
+        </Table>
       </div>
 
       {/* Cron directories */}
       {dirEntries.length > 0 && (
         <div className="bg-panel-surface border border-panel-border rounded-md p-4">
           <div className="flex items-center gap-2 mb-3">
-            <FolderOpen size={13} className="text-panel-muted" />
+            <FolderOpen size={14} className="text-panel-muted" />
             <span className="text-panel-muted text-sm font-medium">Cron directories</span>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

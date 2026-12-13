@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { Skeleton } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { Button, Dialog, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState } from 'react';
 import {
   Shield, ShieldOff, ShieldAlert, Plus, Trash2, RefreshCw,
@@ -45,12 +49,12 @@ function AddRuleModal({ sshPort, onClose, onAdd, loading }) {
   const valid = port.trim() || from.trim();
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Add Rule" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-lg p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Shield size={14} className="text-panel-muted" />
           <h3 className="text-panel-text text-sm font-medium">Add Firewall Rule</h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
 
         {/* Quick ports */}
@@ -58,12 +62,12 @@ function AddRuleModal({ sshPort, onClose, onAdd, loading }) {
           <p className="text-panel-muted text-xs mb-2">Quick presets</p>
           <div className="flex flex-wrap gap-1.5">
             {COMMON_PORTS.map(p => (
-              <button key={p.port} onClick={() => applyPreset(p)}
+              <Button variant="ghost" key={p.port} onClick={() => applyPreset(p)}
                 className={`px-2 py-1 text-xs rounded border font-mono transition-colors ${
                   port === p.port ? 'border-panel-accent text-panel-accent bg-panel-accent/10'
                     : 'border-panel-border text-panel-muted hover:border-panel-text hover:text-panel-text'
                 }`}
-              >{p.label}</button>
+              >{p.label}</Button>
             ))}
           </div>
         </div>
@@ -112,7 +116,7 @@ function AddRuleModal({ sshPort, onClose, onAdd, loading }) {
 
         {/* Source IP */}
         <div>
-          <label className="text-panel-muted text-xs block mb-1.5">Source IP / CIDR <span className="opacity-60">(leave empty = Anywhere)</span></label>
+          <label className="text-panel-muted text-xs block mb-1.5">Source IP / CIDR <span className="">(leave empty = Anywhere)</span></label>
           <input type="text" value={from} onChange={e => setFrom(e.target.value)}
             placeholder="192.168.1.0/24  or  1.2.3.4"
             className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent font-mono" />
@@ -120,7 +124,7 @@ function AddRuleModal({ sshPort, onClose, onAdd, loading }) {
 
         {/* Comment */}
         <div>
-          <label className="text-panel-muted text-xs block mb-1.5">Comment <span className="opacity-60">(optional)</span></label>
+          <label className="text-panel-muted text-xs block mb-1.5">Comment <span className="">(optional)</span></label>
           <input type="text" value={comment} onChange={e => setComment(e.target.value)}
             placeholder="My web server"
             className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent" />
@@ -137,25 +141,25 @@ function AddRuleModal({ sshPort, onClose, onAdd, loading }) {
         )}
 
         <div className="flex gap-2 justify-end pt-1">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="secondary"
             disabled={!valid || loading || isSshBlock}
             onClick={() => onAdd({ action, direction, proto, port: port.trim(), from: from.trim(), comment: comment.trim() })}
-            className="px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30 disabled:opacity-40 flex items-center gap-1.5"
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5"
           >
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />}
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Check size={14} />}
             Add Rule
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
 // ── UFW toggle confirm ───────────────────────────────────────────────────────
 function ToggleConfirm({ active, sshPort, onConfirm, onClose, loading }) {
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Toggle Confirm" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <AlertTriangle size={14} className={active ? 'text-panel-yellow' : 'text-panel-green'} />
@@ -165,7 +169,7 @@ function ToggleConfirm({ active, sshPort, onConfirm, onClose, loading }) {
         </div>
         {!active && (
           <div className="flex items-start gap-2 bg-panel-cyan/10 border border-panel-cyan/30 rounded p-3">
-            <Info size={13} className="text-panel-cyan mt-0.5 shrink-0" />
+            <Info size={14} className="text-panel-cyan mt-0.5 shrink-0" />
             <p className="text-xs text-panel-cyan">
               SSH port {sshPort} will be automatically allowed before enabling to prevent lockout.
             </p>
@@ -175,19 +179,19 @@ function ToggleConfirm({ active, sshPort, onConfirm, onClose, loading }) {
           <p className="text-xs text-panel-muted">All incoming connections will be allowed. Only do this if you know what you're doing.</p>
         )}
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button disabled={loading} onClick={onConfirm}
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="ghost" disabled={loading} onClick={onConfirm}
             className={`px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5 ${
               active ? 'bg-panel-red/20 text-panel-red hover:bg-panel-red/30'
                      : 'bg-panel-green/20 text-panel-green hover:bg-panel-green/30'
             }`}
           >
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />}
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Check size={14} />}
             {active ? 'Disable' : 'Enable'}
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -199,7 +203,7 @@ export default function FirewallPanel() {
   const [iptablesOpen,setIptablesOpen]= useState(false);
   const [toast,       setToast]       = useState(null);
 
-  const { data, isLoading, refetch, isFetching } = useFirewallStatus();
+  const { data, isLoading, refetch, isFetching, isError } = useFirewallStatus();
   const enableMut  = useFirewallEnable();
   const disableMut = useFirewallDisable();
   const addMut     = useAddRule();
@@ -254,21 +258,22 @@ export default function FirewallPanel() {
 
   return (
     <div className="p-4 h-full flex flex-col gap-4 overflow-auto">
+      {isError && <EmptyState title="Could not load this panel" description="Check your connection and try again." action="Refresh" onAction={() => refetch()} />}
       {/* Header */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <Shield size={15} className="text-panel-muted" />
           Firewall
-        </h2>
-        <button onClick={() => setAddOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-panel-accent/20 text-panel-accent rounded hover:bg-panel-accent/30">
-          <Plus size={12} /> Add Rule
-        </button>
-        <button onClick={() => refetch()} disabled={isFetching}
+        </>} actions={<>
+
+        <Button variant="secondary" onClick={() => setAddOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded">
+          <Plus size={14} /> Add Rule
+        </Button>
+        <IconButton aria-label="Refresh" variant="ghost" onClick={() => refetch()} disabled={isFetching}
           className="ml-auto p-1.5 text-panel-muted hover:text-panel-text disabled:opacity-40">
-          <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-        </button>
-      </div>
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+        </IconButton>
+      </>} />
 
       {/* Status card */}
       <div className={`rounded border p-4 flex items-center gap-4 ${
@@ -286,7 +291,7 @@ export default function FirewallPanel() {
           </p>
           <p className="text-panel-muted text-xs mt-0.5">
             {active
-              ? `${rules.length} kural, SSH portu ${data?.sshPort} ${data?.sshProtected ? 'protected ✓' : 'not in rules'}`
+              ? `${rules.length} rules, SSH port ${data?.sshPort} ${data?.sshProtected ? 'protected ✓' : 'not in rules'}`
               : 'All incoming connections are permitted (no filtering)'
             }
           </p>
@@ -294,11 +299,11 @@ export default function FirewallPanel() {
         {/* SSH lockout warning */}
         {active && !data?.sshProtected && (
           <div className="flex items-center gap-1.5 text-panel-yellow text-xs">
-            <ShieldAlert size={13} />
+            <ShieldAlert size={14} />
             SSH not in rules!
           </div>
         )}
-        <button
+        <Button variant="ghost"
           onClick={() => setToggleOpen(true)}
           disabled={isLoading}
           className={`px-4 py-2 text-xs rounded font-medium transition-colors ${
@@ -308,7 +313,7 @@ export default function FirewallPanel() {
           }`}
         >
           {active ? 'Disable' : 'Enable'}
-        </button>
+        </Button>
       </div>
 
       {/* UFW rules table */}
@@ -318,15 +323,13 @@ export default function FirewallPanel() {
           <span className="text-panel-muted text-xs ml-1">({rules.length})</span>
         </div>
         {isLoading ? (
-          <div className="p-4 space-y-2">
-            {[1,2,3].map(i => <div key={i} className="h-8 bg-panel-hover rounded animate-pulse" />)}
-          </div>
-        ) : rules.length === 0 ? (
+          <Skeleton />
+        ) : isError ? null : rules.length === 0 ? (
           <div className="p-8 text-center text-panel-muted text-xs">
-            {active ? 'No rules configured' : 'Enable UFW to manage rules'}
+            <EmptyState title={active ? "No rules configured" : "Firewall is disabled"} description={active ? "Use Add rule above to define allowed traffic." : "Use the Enable control above to configure the firewall."} action="Refresh" onAction={() => refetch()} />
           </div>
         ) : (
-          <table className="w-full text-xs">
+          <Table className="w-full text-xs">
             <thead className="text-panel-muted border-b border-panel-border">
               <tr>
                 <th className="text-left pl-4 py-2 font-normal w-10">#</th>
@@ -360,35 +363,35 @@ export default function FirewallPanel() {
                     <td className="py-2 font-mono text-panel-muted">{rule.from}</td>
                     <td className="py-2 pr-4 text-right">
                       {isSsh ? (
-                        <span title="SSH rule is protected" className="text-panel-muted/30 cursor-not-allowed">
-                          <Trash2 size={12} />
+                        <span title="SSH rule is protected" className="text-panel-muted cursor-not-allowed">
+                          <Trash2 size={14} />
                         </span>
                       ) : (
-                        <button onClick={() => setDeleteTarget(rule)}
+                        <IconButton aria-label="Delete" variant="ghost" onClick={() => setDeleteTarget(rule)}
                           className="p-1 text-panel-muted hover:text-panel-red transition-colors">
-                          <Trash2 size={12} />
-                        </button>
+                          <Trash2 size={14} />
+                        </IconButton>
                       )}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </Table>
         )}
       </div>
 
       {/* iptables collapsible */}
       {ipt && (
         <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden">
-          <button
+          <Button variant="ghost"
             onClick={() => setIptablesOpen(o => !o)}
             className="w-full px-4 py-2.5 flex items-center gap-2 text-left hover:bg-panel-hover/30"
           >
-            {iptablesOpen ? <ChevronDown size={13} className="text-panel-muted" /> : <ChevronRight size={13} className="text-panel-muted" />}
+            {iptablesOpen ? <ChevronDown size={14} className="text-panel-muted" /> : <ChevronRight size={14} className="text-panel-muted" />}
             <span className="text-panel-muted text-sm font-medium">iptables (read-only)</span>
             <span className="text-panel-muted text-xs ml-1">INPUT {ipt.input.length}, OUTPUT {ipt.output.length}</span>
-          </button>
+          </Button>
           {iptablesOpen && (
             <div className="border-t border-panel-border p-4 space-y-4">
               {[['INPUT', ipt.input], ['OUTPUT', ipt.output]].map(([chain, rows]) => (
@@ -397,7 +400,7 @@ export default function FirewallPanel() {
                   {rows.length === 0 ? (
                     <p className="text-panel-muted text-xs">(no rules)</p>
                   ) : (
-                    <table className="w-full text-xs font-mono">
+                    <Table className="w-full text-xs font-mono">
                       <thead className="text-panel-muted">
                         <tr>
                           <th className="text-left pr-4 font-normal pb-1">#</th>
@@ -418,7 +421,7 @@ export default function FirewallPanel() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </Table>
                   )}
                 </div>
               ))}
@@ -448,7 +451,7 @@ export default function FirewallPanel() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <Dialog title="Delete firewall rule" onClose={() => setDeleteTarget(null)}>
           <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <AlertTriangle size={14} className="text-panel-yellow" />
@@ -460,15 +463,15 @@ export default function FirewallPanel() {
               <p><span className="text-panel-muted">From:</span> <span className="text-panel-text">{deleteTarget.from}</span></p>
             </div>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-              <button disabled={delMut.isPending} onClick={handleDelete}
-                className="px-3 py-1.5 text-xs bg-panel-red/20 text-panel-red rounded hover:bg-panel-red/30 disabled:opacity-40 flex items-center gap-1.5">
-                {delMut.isPending ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+              <Button variant="ghost" onClick={() => setDeleteTarget(null)} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+              <Button variant="danger" disabled={delMut.isPending} onClick={handleDelete}
+                className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+                {delMut.isPending ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Toast */}

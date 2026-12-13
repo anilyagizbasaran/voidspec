@@ -31,24 +31,24 @@ const WidgetPorts = React.memo(function WidgetPorts() {
     <div className="bg-panel-surface border border-panel-border rounded-md overflow-hidden h-full flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-panel-border shrink-0">
         <div className="flex items-center gap-2">
-          <Network size={13} className="text-panel-muted" />
+          <Network size={14} className="text-panel-muted" />
           <span className="text-[13px] font-medium text-panel-muted">
             {bp.compact ? 'Ports' : 'Listening ports'}
           </span>
         </div>
-        <span className="text-[11px] font-mono text-panel-muted/60">{data?.ports?.length ?? 0} port</span>
+        <span className="text-xs font-mono text-panel-muted">{data?.ports?.length ?? 0} port</span>
       </div>
 
       {!bp.compact && (
         <div className="px-3 py-2 border-b border-panel-border shrink-0">
           <div className="flex items-center gap-2 bg-panel-bg border border-panel-border rounded px-2.5 py-1.5">
-            <Search size={11} className="text-panel-muted/50 shrink-0" />
+            <Search size={14} className="text-panel-muted shrink-0" />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search port or process…"
-              className="flex-1 bg-transparent text-xs text-panel-text placeholder-panel-muted/40 focus:outline-none"
+              className="flex-1 bg-transparent text-xs text-panel-text placeholder-panel-muted focus:outline-none"
             />
           </div>
         </div>
@@ -68,20 +68,20 @@ const WidgetPorts = React.memo(function WidgetPorts() {
               <span className="text-panel-green text-xs font-mono tabular-nums font-semibold w-12 shrink-0">
                 {p.localPort}
               </span>
-              <span className="text-[11px] text-panel-muted/70 w-8 shrink-0">{p.protocol}</span>
+              <span className="text-xs text-panel-muted w-8 shrink-0">{p.protocol}</span>
               <div className="flex-1 min-w-0">
                 {known && (
-                  <span className="text-[11px] text-panel-accent mr-1.5">{known}</span>
+                  <span className="text-xs text-panel-accent mr-1.5">{known}</span>
                 )}
                 {p.process && (
                   <span className="text-xs text-panel-text font-mono truncate">{p.process}</span>
                 )}
                 {addr && !bp.compact && (
-                  <span className="text-[11px] text-panel-muted/50 ml-1.5">{addr}</span>
+                  <span className="text-xs text-panel-muted ml-1.5">{addr}</span>
                 )}
               </div>
               {p.pid > 0 && !bp.compact && (
-                <span className="text-[11px] text-panel-muted/40 font-mono shrink-0">pid {p.pid}</span>
+                <span className="text-xs text-panel-muted font-mono shrink-0">pid {p.pid}</span>
               )}
             </div>
           );

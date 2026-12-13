@@ -26,10 +26,10 @@ export const ResourceCard = React.memo(function ResourceCard({
           ${onClick ? 'hover:bg-panel-hover cursor-pointer' : 'cursor-default'}`}
       >
         <div className="flex items-center gap-2">
-          <Icon size={12} className="text-panel-muted" />
+          <Icon size={14} className="text-panel-muted" />
           <span className={`text-2xl font-semibold tabular-nums leading-none ${numCls}`}>{primary}</span>
         </div>
-        <div className="text-panel-muted text-[11px] mt-0.5 truncate font-chrome">{label}</div>
+        <div className="text-panel-muted text-xs mt-0.5 truncate font-chrome">{label}</div>
       </button>
     );
   }
@@ -46,16 +46,16 @@ export const ResourceCard = React.memo(function ResourceCard({
       <div className="flex items-start justify-between mb-2 shrink-0">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded bg-panel-hover">
-            <Icon size={13} className="text-panel-muted" />
+            <Icon size={14} className="text-panel-muted" />
           </div>
           <span className="text-panel-muted text-[13px] font-medium">{label}</span>
         </div>
         {trend != null && trend !== 0 ? (
-          <span className={`text-[11px] tabular-nums ${trend > 0 ? 'text-panel-red' : 'text-panel-green'}`}>
+          <span className={`text-xs tabular-nums ${trend > 0 ? 'text-panel-red' : 'text-panel-green'}`}>
             {trend > 0 ? `↑${trend.toFixed(1)}` : `↓${Math.abs(trend).toFixed(1)}`}
           </span>
         ) : onClick ? (
-          <ChevronRight size={13} className="text-panel-muted/30 group-hover:text-panel-muted/70 transition-colors mt-0.5" />
+          <ChevronRight size={14} className="text-panel-muted group-hover:text-panel-muted transition-colors mt-0.5" />
         ) : null}
       </div>
 
@@ -111,11 +111,11 @@ export const StatusCard = React.memo(function StatusCard({ icon: Icon, label, va
         <span className={`led ${cfg.led} absolute -top-0.5 -right-0.5 ring-2 ring-panel-surface`} />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[11px] text-panel-muted mb-0.5 font-chrome">{label}</div>
+        <div className="text-xs text-panel-muted mb-0.5 font-chrome">{label}</div>
         <div className="text-panel-text text-xs font-medium truncate">{value}</div>
-        {sub && !bp.compact && <div className="text-panel-muted text-[11px] truncate">{sub}</div>}
+        {sub && !bp.compact && <div className="text-panel-muted text-xs truncate">{sub}</div>}
       </div>
-      {onClick && <ChevronRight size={12} className="text-panel-muted/30 group-hover:text-panel-muted/70 shrink-0 transition-colors" />}
+      {onClick && <ChevronRight size={14} className="text-panel-muted group-hover:text-panel-muted shrink-0 transition-colors" />}
     </button>
   );
 });

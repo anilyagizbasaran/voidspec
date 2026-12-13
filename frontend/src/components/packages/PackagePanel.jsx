@@ -1,3 +1,7 @@
+import { EmptyState } from '../ui/primitives.jsx';
+import { Skeleton, SkeletonRows } from '../ui/primitives.jsx';
+import { IconButton } from '../ui/primitives.jsx';
+import { Button, Dialog, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState, useCallback } from 'react';
 import {
   Package, Search, X, RefreshCw, Download, Trash2, ArrowUpCircle,
@@ -11,18 +15,18 @@ import {
 // ── Output log modal ─────────────────────────────────────────────────────────
 function OutputModal({ title, output, onClose }) {
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <Dialog title="Output" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-2xl h-[70vh] flex flex-col">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-panel-border shrink-0">
-          <Terminal size={13} className="text-panel-muted" />
+          <Terminal size={14} className="text-panel-muted" />
           <span className="text-panel-text text-sm font-mono">{title}</span>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
         <div className="flex-1 overflow-auto p-4">
           <pre className="text-xs font-mono text-panel-text whitespace-pre-wrap leading-relaxed">{output || '(no output)'}</pre>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -30,22 +34,22 @@ function OutputModal({ title, output, onClose }) {
 function InfoModal({ name, onClose }) {
   const { data, isLoading } = usePackageInfo(name, true);
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <Dialog title="Info" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-xl h-[70vh] flex flex-col">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-panel-border shrink-0">
-          <Info size={13} className="text-panel-muted" />
+          <Info size={14} className="text-panel-muted" />
           <span className="text-panel-text text-sm font-mono">{name}</span>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
         <div className="flex-1 overflow-auto p-4">
           {isLoading ? (
-            <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="h-4 bg-panel-hover rounded animate-pulse"/>)}</div>
+            <Skeleton />
           ) : (
             <pre className="text-xs font-mono text-panel-muted whitespace-pre-wrap leading-relaxed">{data?.info}</pre>
           )}
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -53,12 +57,12 @@ function InfoModal({ name, onClose }) {
 function InstallModal({ onClose, onInstall, loading }) {
   const [name, setName] = useState('');
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Install" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Download size={14} className="text-panel-muted" />
           <h3 className="text-panel-text text-sm font-medium">Install Package</h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
         <input
           value={name} onChange={e => setName(e.target.value.toLowerCase().replace(/[^a-z0-9.+\-]/g, ''))}
@@ -68,27 +72,27 @@ function InstallModal({ onClose, onInstall, loading }) {
           className="w-full bg-panel-bg border border-panel-border rounded px-3 py-2 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent font-mono"
         />
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button disabled={!name || loading} onClick={() => onInstall(name)}
-            className="px-3 py-1.5 text-xs bg-panel-green/20 text-panel-green rounded hover:bg-panel-green/30 disabled:opacity-40 flex items-center gap-1.5">
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Download size={12} />} Install
-          </button>
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="secondary" disabled={!name || loading} onClick={() => onInstall(name)}
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />} Install
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
-// ── Remove confirm ───────────────────────────────────────────────────────────
+// Remove package confirmation.
 function RemoveConfirm({ pkg, onClose, onRemove, loading }) {
   const [purge, setPurge] = useState(false);
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Remove Confirm" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <AlertTriangle size={14} className="text-panel-yellow" />
           <h3 className="text-panel-text text-sm font-medium">Remove <span className="font-mono">{pkg.name}</span>?</h3>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></button>
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text"><X size={14} /></IconButton>
         </div>
         <p className="text-panel-muted text-xs">{pkg.description}</p>
         <label className="flex items-center gap-2.5 cursor-pointer">
@@ -96,22 +100,22 @@ function RemoveConfirm({ pkg, onClose, onRemove, loading }) {
           <span className="text-xs text-panel-text">Purge (also remove config files)</span>
         </label>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button disabled={loading} onClick={() => onRemove(purge)}
-            className="px-3 py-1.5 text-xs bg-panel-red/20 text-panel-red rounded hover:bg-panel-red/30 disabled:opacity-40 flex items-center gap-1.5">
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="danger" disabled={loading} onClick={() => onRemove(purge)}
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
             {purge ? 'Purge' : 'Remove'}
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
 // ── Upgrade all confirm ──────────────────────────────────────────────────────
 function UpgradeAllConfirm({ count, onClose, onConfirm, loading }) {
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <Dialog title="Upgrade All Confirm" onClose={onClose}>
       <div className="bg-panel-surface border border-panel-border rounded-md w-full max-w-sm p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <ArrowUpCircle size={14} className="text-panel-cyan" />
@@ -119,14 +123,14 @@ function UpgradeAllConfirm({ count, onClose, onConfirm, loading }) {
         </div>
         <p className="text-panel-muted text-xs">{count} package{count !== 1 ? 's' : ''} will be upgraded. This may take a while.</p>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</button>
-          <button disabled={loading} onClick={onConfirm}
-            className="px-3 py-1.5 text-xs bg-panel-cyan/20 text-panel-cyan rounded hover:bg-panel-cyan/30 disabled:opacity-40 flex items-center gap-1.5">
-            {loading ? <RefreshCw size={12} className="animate-spin" /> : <ArrowUpCircle size={12} />} Upgrade All
-          </button>
+          <Button variant="ghost" onClick={onClose} className="px-3 py-1.5 text-xs text-panel-muted hover:text-panel-text rounded hover:bg-panel-hover">Cancel</Button>
+          <Button variant="secondary" disabled={loading} onClick={onConfirm}
+            className="px-3 py-1.5 text-xs rounded disabled:opacity-40 flex items-center gap-1.5">
+            {loading ? <RefreshCw size={14} className="animate-spin" /> : <ArrowUpCircle size={14} />} Upgrade All
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -147,8 +151,8 @@ export default function PackagePanel() {
   const [upgradeAllOpen,setUpgradeAllOpen] = useState(false);
   const [toast,         setToast]        = useState(null);
 
-  const { data: pkgData, isLoading: pkgLoading, refetch: refetchPkgs } = usePackages(search, offset);
-  const { data: upgData, isLoading: upgLoading, refetch: refetchUpg }  = useUpgradable();
+  const { data: pkgData, isLoading: pkgLoading, refetch: refetchPkgs, isError: pkgError } = usePackages(search, offset);
+  const { data: upgData, isLoading: upgLoading, refetch: refetchUpg, isError: upgError }  = useUpgradable();
 
   const updateMut  = useAptUpdate();
   const installMut = useInstallPackage();
@@ -214,38 +218,38 @@ export default function PackagePanel() {
   return (
     <div className="p-4 h-full flex flex-col gap-4 overflow-auto">
       {/* Header */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <Package size={15} className="text-panel-muted" />
           Packages
-        </h2>
+        </>} actions={<>
+
 
         {/* apt update */}
-        <button onClick={handleAptUpdate} disabled={updateMut.isPending}
+        <Button variant="ghost" onClick={handleAptUpdate} disabled={updateMut.isPending}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-panel-border text-panel-muted rounded hover:text-panel-text hover:border-panel-text disabled:opacity-40 transition-colors">
-          {updateMut.isPending ? <RefreshCw size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+          {updateMut.isPending ? <RefreshCw size={14} className="animate-spin" /> : <RefreshCw size={14} />}
           apt update
-        </button>
+        </Button>
 
         {/* Install */}
-        <button onClick={() => setInstallOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-panel-green/20 text-panel-green rounded hover:bg-panel-green/30">
-          <Download size={12} /> Install
-        </button>
+        <Button variant="secondary" onClick={() => setInstallOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded">
+          <Download size={14} /> Install
+        </Button>
 
         {/* Upgrade all */}
         {upgradable.length > 0 && (
-          <button onClick={() => setUpgradeAllOpen(true)} disabled={isBusy}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-panel-cyan/20 text-panel-cyan rounded hover:bg-panel-cyan/30 disabled:opacity-40">
-            <ArrowUpCircle size={12} /> Upgrade All ({upgradable.length})
-          </button>
+          <Button variant="secondary" onClick={() => setUpgradeAllOpen(true)} disabled={isBusy}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded disabled:opacity-40">
+            <ArrowUpCircle size={14} /> Upgrade All ({upgradable.length})
+          </Button>
         )}
-      </div>
+      </>} />
 
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-panel-border pb-2">
         {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+          <Button variant="ghost" key={t.id} onClick={() => setTab(t.id)}
             className={`px-3 py-1 text-xs rounded transition-colors ${
               tab === t.id ? 'bg-panel-accent/20 text-panel-accent' : 'text-panel-muted hover:text-panel-text hover:bg-panel-hover'
             }`}>
@@ -253,19 +257,19 @@ export default function PackagePanel() {
             {t.id === 'upgradable' && upgradable.length > 0 && (
               <span className="ml-1.5 text-panel-cyan font-semibold">{upgradable.length}</span>
             )}
-          </button>
+          </Button>
         ))}
 
         {tab === 'installed' && (
           <div className="relative ml-auto">
-            <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted" />
             <input value={search} onChange={e => handleSearch(e.target.value)}
               placeholder="Search packages…"
               className="bg-panel-surface border border-panel-border rounded-md pl-7 pr-7 py-1 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent w-48 font-mono" />
             {search && (
-              <button onClick={() => handleSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
-                <X size={11} />
-              </button>
+              <IconButton aria-label="Close" variant="ghost" onClick={() => handleSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
+                <X size={14} />
+              </IconButton>
             )}
           </div>
         )}
@@ -274,7 +278,7 @@ export default function PackagePanel() {
       {/* ── Upgradable tab ── */}
       {tab === 'upgradable' && (
         <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto">
-          <table className="w-full text-xs">
+          <Table className="w-full text-xs">
             <thead className="text-panel-muted border-b border-panel-border">
               <tr>
                 <th className="text-left pl-4 py-2 font-normal">Package</th>
@@ -285,12 +289,8 @@ export default function PackagePanel() {
             </thead>
             <tbody>
               {upgLoading ? (
-                Array.from({length:5}).map((_,i)=>(
-                  <tr key={i} className="border-b border-panel-border/30">
-                    <td colSpan={4} className="py-2 pl-4"><div className="h-4 bg-panel-hover rounded animate-pulse"/></td>
-                  </tr>
-                ))
-              ) : upgradable.length === 0 ? (
+                <SkeletonRows columns={4} />
+              ) : upgError ? <tr><td colSpan={4}><EmptyState title="Could not load updates" description="Check your connection and try again." action="Refresh" onAction={() => refetchUpg()} /></td></tr> : upgradable.length === 0 ? (
                 <tr><td colSpan={4} className="py-10 text-center">
                   <div className="flex flex-col items-center gap-2 text-panel-muted">
                     <Check size={20} className="text-panel-green" />
@@ -304,16 +304,16 @@ export default function PackagePanel() {
                     <td className="py-2 font-mono text-panel-muted hidden sm:table-cell">{pkg.oldVersion}</td>
                     <td className="py-2 font-mono text-panel-cyan">{pkg.newVersion}</td>
                     <td className="py-2 pr-4 text-right">
-                      <button onClick={() => handleUpgrade(pkg.name)} disabled={isBusy}
+                      <Button variant="ghost" onClick={() => handleUpgrade(pkg.name)} disabled={isBusy}
                         className="p-1.5 text-panel-muted hover:text-panel-cyan disabled:opacity-40 transition-colors" title="Upgrade">
-                        {upgradeMut.isPending ? <RefreshCw size={13} className="animate-spin" /> : <ArrowUpCircle size={13} />}
-                      </button>
+                        {upgradeMut.isPending ? <RefreshCw size={14} className="animate-spin" /> : <ArrowUpCircle size={14} />}
+                      </Button>
                     </td>
                   </tr>
                 ))
               )}
             </tbody>
-          </table>
+          </Table>
         </div>
       )}
 
@@ -321,7 +321,7 @@ export default function PackagePanel() {
       {tab === 'installed' && (
         <>
           <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto">
-            <table className="w-full text-xs">
+            <Table className="w-full text-xs">
               <thead className="text-panel-muted border-b border-panel-border">
                 <tr>
                   <th className="text-left pl-4 py-2 font-normal">Package</th>
@@ -332,13 +332,9 @@ export default function PackagePanel() {
               </thead>
               <tbody>
                 {pkgLoading ? (
-                  Array.from({length:10}).map((_,i)=>(
-                    <tr key={i} className="border-b border-panel-border/30">
-                      <td colSpan={4} className="py-2 pl-4"><div className="h-4 bg-panel-hover rounded animate-pulse"/></td>
-                    </tr>
-                  ))
-                ) : packages.length === 0 ? (
-                  <tr><td colSpan={4} className="py-10 text-center text-panel-muted">No packages found</td></tr>
+                  <SkeletonRows columns={4} />
+                ) : pkgError ? <tr><td colSpan={4}><EmptyState title="Could not load packages" description="Check your connection and try again." action="Refresh" onAction={() => refetchPkgs()} /></td></tr> : packages.length === 0 ? (
+                  <tr><td colSpan={4} className="py-10 text-center text-panel-muted"><EmptyState title="No packages found" description="Clear the search to browse installed packages." action="Clear search" onAction={() => { setSearch(''); setOffset(0); refetchPkgs(); }} /></td></tr>
                 ) : (
                   packages.map(pkg => (
                     <tr key={pkg.name} className="border-b border-panel-border/30 last:border-0 hover:bg-panel-hover/20">
@@ -347,21 +343,21 @@ export default function PackagePanel() {
                       <td className="py-1.5 text-panel-muted hidden md:table-cell truncate max-w-xs" title={pkg.description}>{pkg.description}</td>
                       <td className="py-1.5 pr-4">
                         <div className="flex items-center justify-end gap-0.5">
-                          <button onClick={() => setInfoTarget(pkg.name)}
+                          <IconButton aria-label="Info" variant="ghost" onClick={() => setInfoTarget(pkg.name)}
                             title="Info" className="p-1.5 text-panel-muted hover:text-panel-accent transition-colors">
-                            <Info size={12} />
-                          </button>
-                          <button onClick={() => setRemoveTarget(pkg)}
+                            <Info size={14} />
+                          </IconButton>
+                          <IconButton aria-label="Remove" variant="ghost" onClick={() => setRemoveTarget(pkg)}
                             title="Remove" className="p-1.5 text-panel-muted hover:text-panel-red transition-colors">
-                            <Trash2 size={12} />
-                          </button>
+                            <Trash2 size={14} />
+                          </IconButton>
                         </div>
                       </td>
                     </tr>
                   ))
                 )}
               </tbody>
-            </table>
+            </Table>
           </div>
 
           {/* Pagination */}
@@ -369,10 +365,10 @@ export default function PackagePanel() {
             <div className="flex items-center justify-between text-xs text-panel-muted">
               <span>{offset + 1}–{Math.min(offset + 100, total)} of {total}</span>
               <div className="flex gap-2">
-                <button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 100))}
-                  className="px-3 py-1 rounded border border-panel-border hover:border-panel-text disabled:opacity-40">← Prev</button>
-                <button disabled={offset + 100 >= total} onClick={() => setOffset(offset + 100)}
-                  className="px-3 py-1 rounded border border-panel-border hover:border-panel-text disabled:opacity-40">Next →</button>
+                <Button variant="ghost" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 100))}
+                  className="px-3 py-1 rounded border border-panel-border hover:border-panel-text disabled:opacity-40">← Prev</Button>
+                <Button variant="ghost" disabled={offset + 100 >= total} onClick={() => setOffset(offset + 100)}
+                  className="px-3 py-1 rounded border border-panel-border hover:border-panel-text disabled:opacity-40">Next →</Button>
               </div>
             </div>
           )}

@@ -1,3 +1,8 @@
+import { StatusBadge } from '../ui/primitives.jsx';
+import { EmptyState } from '../ui/primitives.jsx';
+import { Skeleton, SkeletonRows } from '../ui/primitives.jsx';
+import { Dialog, IconButton } from '../ui/primitives.jsx';
+import { Button, PageHeader, Table } from '../ui/primitives.jsx';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Server, Search, X, RefreshCw, Play, Square, RotateCcw, FileText, ChevronDown, ChevronRight, Power } from 'lucide-react';
 import { useServices, useServiceAction, useServiceLogs, useServiceStatus } from '../../hooks/useServices.js';
@@ -43,14 +48,14 @@ function LogViewer({ name, onClose }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <Dialog title="Log Viewer" onClose={onClose}>
       <div ref={panelRef} className="bg-panel-surface border border-panel-border rounded-md w-full max-w-3xl h-[80vh] flex flex-col">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-panel-border shrink-0">
-          <FileText size={13} className="text-panel-muted" />
+          <FileText size={14} className="text-panel-muted" />
           <span className="text-panel-text text-sm font-mono">{name}</span>
-          <button onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text">
+          <IconButton aria-label="Close" variant="ghost" onClick={onClose} className="ml-auto text-panel-muted hover:text-panel-text">
             <X size={15} />
-          </button>
+          </IconButton>
         </div>
 
         {statusData?.status && (
@@ -63,11 +68,7 @@ function LogViewer({ name, onClose }) {
 
         <div className="flex-1 overflow-auto p-4">
           {isLoading ? (
-            <div className="space-y-1">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-4 bg-panel-hover rounded animate-pulse" />
-              ))}
-            </div>
+            <Skeleton />
           ) : (
             <pre className="text-xs font-mono text-panel-text whitespace-pre-wrap leading-relaxed">
               {data?.logs || '(no log output)'}
@@ -75,7 +76,7 @@ function LogViewer({ name, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -87,14 +88,14 @@ function ActionButton({ icon: Icon, label, onClick, variant = 'default', disable
     yellow: 'text-panel-muted hover:text-panel-yellow hover:bg-panel-yellow/10',
   };
   return (
-    <button
+    <IconButton aria-label={label} variant="ghost"
       onClick={onClick}
       disabled={disabled}
       title={label}
       className={`p-1.5 rounded transition-colors disabled:opacity-30 ${colors[variant]}`}
     >
-      <Icon size={13} />
-    </button>
+      <Icon size={14} />
+    </IconButton>
   );
 }
 
@@ -112,7 +113,7 @@ export default function ServiceList() {
   const [toast, setToast] = useState(null);
   const [pending, setPending] = useState(null);
 
-  const { data, isLoading, refetch, isFetching } = useServices();
+  const { data, isLoading, refetch, isFetching, isError } = useServices();
   const actionMutation = useServiceAction();
 
   async function doAction(name, action) {
@@ -162,26 +163,27 @@ export default function ServiceList() {
 
   return (
     <div className="p-4 h-full flex flex-col gap-4 overflow-auto">
+      {isError && <EmptyState title="Could not load this panel" description="Check your connection and try again." action="Refresh" onAction={() => refetch()} />}
       {/* Header */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-panel-text font-medium flex items-center gap-2">
+      <PageHeader title={<>
           <Server size={15} className="text-panel-muted" />
           Services
-        </h2>
-        <button
+        </>} actions={<>
+
+        <IconButton aria-label="Refresh" variant="ghost"
           onClick={() => refetch()}
           disabled={isFetching}
           className="ml-auto p-1.5 text-panel-muted hover:text-panel-text disabled:opacity-40"
           title="Refresh"
         >
-          <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-        </button>
-      </div>
+          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+        </IconButton>
+      </>} />
 
       {/* Filter tabs */}
       <div className="flex flex-wrap items-center gap-1 border-b border-panel-border pb-2">
         {FILTER_TABS.map(tab => (
-          <button
+          <Button variant="ghost"
             key={tab.id}
             onClick={() => setFilterTab(tab.id)}
             className={`px-3 py-1 text-xs rounded transition-colors ${
@@ -197,11 +199,11 @@ export default function ServiceList() {
             }`}>
               {counts[tab.id]}
             </span>
-          </button>
+          </Button>
         ))}
 
         <div className="relative w-full sm:w-auto sm:ml-auto mt-1 sm:mt-0">
-          <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted" />
+          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-panel-muted" />
           <input
             type="text"
             value={search}
@@ -210,16 +212,16 @@ export default function ServiceList() {
             className="bg-panel-surface border border-panel-border rounded-md pl-7 pr-7 py-1 text-xs text-panel-text placeholder-panel-muted focus:outline-none focus:border-panel-accent w-full sm:w-44 font-mono"
           />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
-              <X size={11} />
-            </button>
+            <IconButton aria-label="Close" variant="ghost" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-panel-muted hover:text-panel-text">
+              <X size={14} />
+            </IconButton>
           )}
         </div>
       </div>
 
       {/* Table */}
       <div className="bg-panel-surface border border-panel-border rounded-md overflow-x-auto flex-1">
-        <table className="w-full text-xs">
+        <Table className="w-full text-xs">
           <thead className="text-panel-muted border-b border-panel-border bg-panel-surface sticky top-0">
             <tr>
               <th className="text-left pl-4 py-2 font-normal w-6"></th>
@@ -232,17 +234,11 @@ export default function ServiceList() {
           </thead>
           <tbody>
             {isLoading ? (
-              Array.from({ length: 12 }).map((_, i) => (
-                <tr key={i} className="border-b border-panel-border/30">
-                  <td colSpan={6} className="py-2 pl-4">
-                    <div className="h-4 bg-panel-hover rounded animate-pulse" />
-                  </td>
-                </tr>
-              ))
-            ) : filtered.length === 0 ? (
+              <SkeletonRows columns={6} />
+            ) : isError ? null : filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-12 text-center text-panel-muted">
-                  {search ? 'No matching services' : 'No services in this category'}
+                  <EmptyState title={search ? "No matching services" : "No services in this category"} description="Clear the search and show all services, or refresh the list." action="Show all services" onAction={() => { setSearch(''); setFilterTab('all'); refetch(); }} />
                 </td>
               </tr>
             ) : (
@@ -270,7 +266,7 @@ export default function ServiceList() {
 
                     {/* Active state */}
                     <td className={`py-2 font-mono hidden sm:table-cell ${ACTIVE_COLOR[svc.active] || 'text-panel-muted'}`}>
-                      {svc.sub}
+                      <StatusBadge status={isFailed ? 'danger' : isRunning ? 'success' : 'neutral'}>{svc.sub}</StatusBadge>
                     </td>
 
                     {/* Enabled */}
@@ -287,7 +283,7 @@ export default function ServiceList() {
                     <td className="py-2 pr-4">
                       <div className="flex items-center justify-end gap-0.5">
                         {isPending ? (
-                          <RefreshCw size={13} className="animate-spin text-panel-accent mr-1" />
+                          <RefreshCw size={14} className="animate-spin text-panel-accent mr-1" />
                         ) : (
                           <>
                             {!isRunning ? (
@@ -313,7 +309,7 @@ export default function ServiceList() {
               })
             )}
           </tbody>
-        </table>
+        </Table>
       </div>
 
       {/* Log viewer modal */}
